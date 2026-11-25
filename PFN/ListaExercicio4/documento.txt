@@ -1,0 +1,4 @@
+Departamento de Ciencia Ciencia da Computacao
+Curso de Ciencia da Computacao
+Programacao Funcional
+Teste
