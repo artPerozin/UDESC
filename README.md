@@ -11,7 +11,7 @@ Material das disciplinas do curso de Ciência da Computação, uma pasta por mat
 | EDA2 | Estruturas de Dados 2 |
 | EST | Estatística |
 | LFA | Linguagens Formais e Autômatos |
-| LPG | Lógica de Programação |
+| LPG | Linguagem de Programação |
 | MFO | Métodos Formais |
 | PFN | Programação Funcional |
 | POO | Programação Orientada a Objetos |
