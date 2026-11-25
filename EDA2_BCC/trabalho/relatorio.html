@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Análise de complexidade: AVL, rubro-negra e B</title>
+<style>
+  @page { size: A4; margin: 2.2cm 2cm; }
+  body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.5; color: #111; max-width: 17cm; margin: 0 auto; }
+  h1 { font-size: 18pt; margin: 0 0 .2em; }
+  h2 { font-size: 13.5pt; margin: 1.6em 0 .4em; border-bottom: 1px solid #bbb; padding-bottom: .15em; }
+  h3 { font-size: 11.5pt; margin: 1.2em 0 .3em; }
+  .sub { color: #555; margin-bottom: 1.4em; }
+  table { border-collapse: collapse; margin: .8em auto; font-size: 9.5pt; }
+  th, td { border: 1px solid #bbb; padding: 3px 8px; text-align: right; }
+  th { background: #f0efec; }
+  td:first-child, th:first-child { text-align: left; }
+  figure { margin: 1em 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 9.5pt; color: #444; margin-top: .3em; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #f4f3f0; padding: 0 3px; }
+  pre { background: #f4f3f0; padding: .6em .8em; font-size: 8.8pt; overflow-x: auto; }
+  ul { margin: .3em 0 .3em 1.2em; padding: 0; }
+  .nota { font-size: 9.5pt; color: #444; }
+</style>
+</head>
+<body>
+
+<h1>Complexidade de adição e remoção em árvores AVL, rubro-negra e B</h1>
+<div class="sub">Estruturas de Dados II · BCC · UDESC — relatório do experimento</div>
+
+<h2>1. Objetivo</h2>
+<p>Medir o esforço computacional das operações de <strong>adição</strong> e <strong>remoção</strong> (incluindo o balanceamento) em cinco estruturas: árvore AVL, árvore rubro-negra e árvore B de ordem 1, 5 e 10. O esforço é medido para conjuntos de tamanho <em>n</em> entre 1 e 10&nbsp;000 chaves aleatórias, representando o caso médio, com a média de 10 amostras independentes.</p>
+
+<h2>2. Metodologia</h2>
+
+<h3>2.1 Estruturas</h3>
+<ul>
+  <li><strong>AVL</strong>: implementação recursiva com altura armazenada no nó; rebalanceia com rotações simples ou duplas no retorno da recursão. Na remoção de nó com dois filhos, usa o sucessor.</li>
+  <li><strong>Rubro-negra</strong>: implementação clássica (CLRS) com nó sentinela, ponteiro para o pai, recoloração e rotações na inserção e na remoção.</li>
+  <li><strong>B</strong>: ordem <em>M</em> no sentido de Bayer e McCreight, adotado nas aulas: cada nó (exceto a raiz) tem de <em>M</em> a 2<em>M</em> chaves. Assim, a ordem 1 equivale a uma árvore 2-3, com 1 a 2 chaves por nó. A inserção é feita na folha, com divisão (<em>split</em>) dos nós que passam de 2<em>M</em> chaves. Na remoção, uma chave de nó interno é trocada pela predecessora; nós com menos de <em>M</em> chaves pedem empréstimo a um irmão ou se fundem com ele.</li>
+</ul>
+<p>As três estruturas passaram por um teste de consistência (<code>src/teste.c</code>, compilado com AddressSanitizer e UBSan) que, após milhares de inserções e remoções aleatórias, verifica ordenação, balanceamento, altura armazenada, propriedades rubro-negras (raiz preta, sem vermelho-vermelho, mesma altura negra), limites de chaves por nó e níveis das folhas da árvore B, além de comparar o conteúdo com um conjunto de referência.</p>
+
+<h3>2.2 Geração dos dados</h3>
+<p>Para cada uma das 10 amostras, as chaves são uma permutação aleatória de 1..10&nbsp;000 gerada com <code>rand()</code> (embaralhamento de Fisher-Yates, semente fixa 2024, o que torna o experimento reproduzível e sem chaves repetidas). Uma segunda permutação aleatória define a ordem de remoção.</p>
+<ul>
+  <li><strong>Adição</strong>: as chaves são inseridas uma a uma. O esforço acumulado após a <em>n</em>-ésima inserção é o esforço de construir um conjunto de <em>n</em> chaves aleatórias, pois o conjunto de tamanho <em>n</em> é o prefixo do de tamanho <em>n</em>+1. Foram medidos todos os 10&nbsp;000 tamanhos.</li>
+  <li><strong>Remoção</strong>: para cada <em>n</em> de 1 a 10&nbsp;000, constrói-se a árvore com as <em>n</em> primeiras chaves da amostra (esforço descartado) e removem-se todas as <em>n</em> chaves em ordem aleatória. O esforço da remoção completa é o valor de <em>y</em>. Também foram medidos todos os 10&nbsp;000 tamanhos.</li>
+</ul>
+<p>Cada ponto do gráfico é a média das 10 amostras. A execução completa (<code>./experimento 10000 10 1</code>) leva cerca de 50 s em 16 núcleos.</p>
+
+<h3>2.3 Modelo de custo</h3>
+<p>Como o tempo de relógio depende da máquina e do alocador de memória, o esforço é contado em <strong>operações elementares</strong>, por contadores inseridos no código:</p>
+<table>
+  <tr><th>Contador</th><th>O que conta</th></tr>
+  <tr><td style="text-align:left">Comparações</td><td style="text-align:left">uma por nó visitado nas árvores binárias (comparação de três vias); uma por chave examinada na busca linear dentro de um nó da árvore B</td></tr>
+  <tr><td style="text-align:left">Rotações</td><td style="text-align:left">cada rotação simples (uma rotação dupla conta 2) em AVL e rubro-negra</td></tr>
+  <tr><td style="text-align:left">Recolorações / alturas</td><td style="text-align:left">rubro-negra: cada nó cuja cor muda; AVL: cada nó cuja altura armazenada muda</td></tr>
+  <tr><td style="text-align:left">Movimentação de chaves</td><td style="text-align:left">somente árvore B: chaves deslocadas no vetor do nó (inserção/retirada), copiadas em divisão, fusão e empréstimo, e promovidas</td></tr>
+</table>
+<p>O <strong>esforço total</strong> é a soma dos quatro contadores, e é o valor plotado no eixo Y. Em nós de árvore binária, inserir um ponteiro é O(1) e fica implícito no custo da comparação. Já em um nó de árvore B é preciso deslocar chaves num vetor, e por isso esse trabalho é contado explicitamente.</p>
+
+<h2>3. Resultados</h2>
+
+<figure>
+  <img src="graficos/grafico_adicao.png" alt="Gráfico de linhas do esforço de adição">
+  <figcaption><strong>Figura 1.</strong> Esforço computacional da adição de <em>n</em> chaves aleatórias (média de 10 amostras).</figcaption>
+</figure>
+
+<figure>
+  <img src="graficos/grafico_remocao.png" alt="Gráfico de linhas do esforço de remoção">
+  <figcaption><strong>Figura 2.</strong> Esforço computacional da remoção de <em>n</em> chaves aleatórias de uma árvore com <em>n</em> chaves (média de 10 amostras).</figcaption>
+</figure>
+
+<p>Valores para <em>n</em> = 10&nbsp;000 (média de 10 amostras; “desvio” é o desvio padrão do esforço total entre as amostras):</p>
+<table>
+  <tr><th>Operação / estrutura</th><th>Comparações</th><th>Rotações</th><th>Recolor. / alturas</th><th>Mov. de chaves</th><th>Total</th><th>Desvio</th><th>Total / chave</th></tr>
+  <tr><td><strong>Adição</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>AVL</td><td>120&nbsp;984</td><td>7&nbsp;026</td><td>31&nbsp;903</td><td>0</td><td>159&nbsp;913</td><td>481</td><td>16,0</td></tr>
+  <tr><td>Rubro-negra</td><td>121&nbsp;594</td><td>5&nbsp;835</td><td>23&nbsp;225</td><td>0</td><td><strong>150&nbsp;655</strong></td><td>328</td><td>15,1</td></tr>
+  <tr><td>B ordem 1</td><td>123&nbsp;116</td><td>0</td><td>0</td><td>44&nbsp;719</td><td>167&nbsp;834</td><td>402</td><td>16,8</td></tr>
+  <tr><td>B ordem 5</td><td>173&nbsp;781</td><td>0</td><td>0</td><td>61&nbsp;301</td><td>235&nbsp;082</td><td>698</td><td>23,5</td></tr>
+  <tr><td>B ordem 10</td><td>238&nbsp;882</td><td>0</td><td>0</td><td>95&nbsp;959</td><td>334&nbsp;842</td><td>1&nbsp;641</td><td>33,5</td></tr>
+  <tr><td><strong>Remoção</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>AVL</td><td>110&nbsp;811</td><td>3&nbsp;719</td><td>12&nbsp;350</td><td>0</td><td><strong>126&nbsp;880</strong></td><td>226</td><td>12,7</td></tr>
+  <tr><td>Rubro-negra</td><td>111&nbsp;431</td><td>3&nbsp;765</td><td>19&nbsp;527</td><td>0</td><td>134&nbsp;723</td><td>258</td><td>13,5</td></tr>
+  <tr><td>B ordem 1</td><td>113&nbsp;417</td><td>0</td><td>0</td><td>26&nbsp;156</td><td>139&nbsp;573</td><td>241</td><td>14,0</td></tr>
+  <tr><td>B ordem 5</td><td>161&nbsp;065</td><td>0</td><td>0</td><td>61&nbsp;259</td><td>222&nbsp;325</td><td>1&nbsp;601</td><td>22,2</td></tr>
+  <tr><td>B ordem 10</td><td>220&nbsp;333</td><td>0</td><td>0</td><td>108&nbsp;642</td><td>328&nbsp;974</td><td>2&nbsp;764</td><td>32,9</td></tr>
+</table>
+<p class="nota">Altura média das árvores após inserir 10&nbsp;000 chaves (10 amostras): AVL 16,0 · rubro-negra 16,2 · B ordem 1: 11,0 · B ordem 5: 5,0 · B ordem 10: 4,0 (<code>resultados/alturas_n10000.csv</code>).</p>
+
+<figure>
+  <img src="graficos/suplementar_esforco_por_chave.png" alt="Esforço médio por chave">
+  <figcaption><strong>Figura 3 (suplementar).</strong> Esforço médio por chave (total / <em>n</em>) em função de <em>n</em>.</figcaption>
+</figure>
+
+<figure>
+  <img src="graficos/suplementar_composicao.png" alt="Composição do esforço para n=10000">
+  <figcaption><strong>Figura 4 (suplementar).</strong> Composição do esforço total para <em>n</em> = 10&nbsp;000.</figcaption>
+</figure>
+
+<h2>4. Discussão</h2>
+
+<h3>Comportamento assintótico</h3>
+<p>Todas as curvas crescem de forma pouco acima da linear, compatível com Θ(<em>n</em>&nbsp;log&nbsp;<em>n</em>) para <em>n</em> operações em estruturas de altura logarítmica. A curvatura é suave e a Figura 3 mostra isso: o custo por chave aumenta lentamente com <em>n</em> (a altura cresce com log&nbsp;<em>n</em>), em vez de disparar. O custo de uma única adição ou remoção em qualquer das estruturas é O(log&nbsp;<em>n</em>) no caso médio, e o balanceamento não muda essa ordem: ele soma um custo amortizado constante às operações. Em AVL e rubro-negra, por exemplo, há menos de uma rotação por inserção (0,70 e 0,58) e cerca de 0,37 por remoção, independentemente de <em>n</em>.</p>
+
+<h3>Árvores binárias balanceadas: AVL × rubro-negra</h3>
+<ul>
+  <li>As <strong>comparações</strong> são quase idênticas (120,9 mil contra 121,6 mil na adição), pois a diferença de altura entre as duas é pequena no caso médio (16,0 contra 16,2). A AVL é um pouco mais rigidamente balanceada, e isso dá a ela buscas ligeiramente mais curtas.</li>
+  <li>Na <strong>adição</strong>, a rubro-negra foi cerca de 6% mais barata (150,7 mil contra 159,9 mil). Ela faz menos rotações (0,58 contra 0,70 por chave) e menos atualizações de metadados, porque as recolorações param cedo, enquanto a AVL atualiza alturas em vários nós do caminho.</li>
+  <li>Na <strong>remoção</strong>, o resultado se inverte: a AVL foi cerca de 6% mais barata (126,9 mil contra 134,7 mil). As rotações são praticamente iguais (0,37 e 0,38 por chave), mas a rubro-negra recolore mais nós ao tratar o “duplo preto” (1,95 contra 1,24 mudanças de metadados por chave).</li>
+  <li>A diferença entre as duas é de 5% a 6% a favor de cada uma em uma operação, com desvios padrão abaixo de 0,5% da média. Por isso não é ruído de amostragem, mas também é pequena, e depende da métrica: ela depende de contar recolorações e atualizações de altura como unidade de custo, e de escolher a AVL com altura armazenada.</li>
+</ul>
+
+<h3>Árvore B: efeito da ordem</h3>
+<ul>
+  <li>Com <strong>ordem 1</strong> (árvore 2-3), a árvore B tem esforço da mesma ordem das binárias balanceadas, ficando cerca de 10% acima da melhor delas em ambas as operações (11% na adição e 10% na remoção). Os nós têm no máximo 2 chaves, então as comparações (123 mil na adição) são parecidas, e o custo extra está na movimentação de chaves em divisões, fusões e empréstimos.</li>
+  <li>Com <strong>ordens 5 e 10</strong>, o esforço <em>aumenta</em>: na adição, a ordem 5 gastou 47% mais que a AVL e a ordem 10 gastou 109% mais. Isso tem duas causas. A busca <em>dentro</em> do nó é linear: com até 20 chaves por nó, cada nível custa em média cerca de 6 comparações (238,9 mil comparações ÷ 10 mil chaves ÷ altura 4), e a menor altura (4 contra 16) não compensa por completo. Além disso, cada inserção ou remoção desloca em média metade do vetor do nó e as divisões e fusões copiam <em>M</em> chaves (a movimentação de chaves na adição vai de 44,7 mil na ordem 1 para 61,3 mil na ordem 5 e 96,0 mil na ordem 10; na remoção, de 26,2 mil para 61,3 mil e 108,6 mil).</li>
+  <li>A <strong>remoção</strong> na árvore B tem esforço comparável ao da adição nas ordens 5 e 10 (222 mil contra 235 mil, e 329 mil contra 335 mil) e bem menor na ordem 1 (140 mil contra 168 mil). Em nós pequenos, o empréstimo e a fusão são raros e baratos; em nós grandes, o deslocamento de chaves em vetores domina.</li>
+  <li>As curvas de remoção da árvore B são mais “serrilhadas” que as de adição (Figura 2): cada ponto é uma árvore construída do zero, cuja forma (por exemplo, quantos nós estão no limite mínimo) varia de um <em>n</em> para o seguinte, o que provavelmente afeta a frequência de fusões e empréstimos (essa explicação não foi testada). As de adição são acumuladas ao longo de uma mesma construção, então são suaves.</li>
+</ul>
+
+<h3>Conclusão</h3>
+<p>Na métrica adotada, que representa o custo em memória principal, as árvores binárias balanceadas (AVL e rubro-negra) são as mais econômicas, e a árvore B fica mais cara à medida que a ordem aumenta. Entre as binárias, a rubro-negra leva vantagem na adição e a AVL na remoção, com diferença de poucos por cento. A vantagem da árvore B está em outro tipo de custo, que este experimento não mede: o número de <strong>nós acessados</strong>. Com 10&nbsp;000 chaves, a árvore de ordem 10 tem altura 4, contra 16 da AVL. Quando cada nó é uma página de disco, essa altura é o número de leituras de página por operação, e as comparações dentro de um nó (feitas em memória) deixam de pesar. Isso explica o uso da árvore B em bancos de dados e sistemas de arquivos, e das árvores AVL e rubro-negra em estruturas residentes em memória.</p>
+
+<h2>5. Limitações</h2>
+<ul>
+  <li>O modelo de custo atribui peso 1 a cada comparação, rotação, recoloração e chave movimentada. Outros pesos, como contar ponteiros movimentados ou fazer a rotação custar mais que uma comparação, podem alterar as diferenças pequenas (5% a 6%) entre AVL e rubro-negra, mas dificilmente apagariam a distância para a árvore B de ordens 5 e 10 (47% e 109% acima da AVL na adição).</li>
+  <li>A busca dentro do nó da árvore B é linear, como nas aulas. Com busca binária, as comparações da ordem 10 cairiam bastante (≈4 por nível, em vez de ≈6), mas a movimentação de chaves continuaria igual.</li>
+  <li>O custo da AVL inclui as atualizações de altura que realmente mudam um valor. Uma AVL com fator de balanceamento teria um custo de metadados semelhante, mas não idêntico.</li>
+  <li>As chaves são aleatórias (caso médio). Entradas ordenadas ou adversárias não foram avaliadas.</li>
+  <li>O “custo de acessar o nó” (leitura em disco) não foi medido; ver conclusão.</li>
+</ul>
+
+<h2>6. Código-fonte e reprodução</h2>
+<pre>trabalho/
+├── relatorio.pdf / relatorio.html     este relatório
+├── src/
+│   ├── avl.c/.h  rubro_negra.c/.h  arvore_b.c/.h   as três estruturas
+│   ├── contador.c/.h                  contadores de esforço
+│   ├── experimento.c                  experimento (gera o CSV)
+│   ├── teste.c                        validação dos invariantes
+│   ├── altura.c                       altura das árvores (n = 10000)
+│   ├── graficos.py                    gera os gráficos a partir do CSV
+│   └── Makefile
+├── resultados/   resultados.csv  resumo_n10000.csv  alturas_n10000.csv
+└── graficos/     PNGs das figuras</pre>
+<pre>cd src && make                        # compila experimento e teste
+./teste                               # valida as estruturas
+./experimento 10000 10 1 &gt; ../resultados/resultados.csv   # ~50 s
+python3 graficos.py                   # gera os gráficos (requer matplotlib)</pre>
+<p class="nota">Parâmetros do experimento: <code>./experimento [N] [amostras] [passo_remocao] [semente]</code>. Requer GCC com OpenMP (as amostras rodam em paralelo; os contadores são <code>_Thread_local</code>).</p>
+
+</body>
+</html>

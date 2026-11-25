@@ -1,0 +1,237 @@
+<section id="inicio" data-title="Comece aqui">
+  <h2>O que é um compilador?</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Um compilador é um <b>tradutor</b>. Você escreve em uma língua que humanos entendem (<code>a = 2 * b + c</code>) e a máquina só entende números e instruções simples. O compilador traduz em <b>etapas</b>, e cada etapa pega um tipo de erro. Clique nas etapas ou aperte <b>▶ ver a viagem</b>.</div>
+  <div class="card">
+    <div class="ctrl"><button class="btn pri" id="pipeGo">▶ ver a viagem</button><span class="mute">a linha <code>a = 2 * b + c</code> atravessa o compilador</span></div>
+    <div class="track" id="track"><i></i><b>◆</b></div>
+    <div class="pipe" id="pipe"></div><div id="pipeOut" style="margin-top:14px"></div></div>
+  <div class="card"><h3>A mesma ideia com uma frase em português</h3>
+    <div class="ana">
+      <div><span class="em">🔤</span><b>Léxica</b>"<code>Xyzzy</code> comeu peixe". <i>Xyzzy</i> nem é palavra. A fase separa e reconhece as "palavras" (tokens).</div>
+      <div><span class="em">📐</span><b>Sintática</b>"Peixe o comeu gato o". São palavras reais, mas a ordem é impossível. A fase confere a gramática.</div>
+      <div><span class="em">🧠</span><b>Semântica</b>"A pedra comeu o sono". Gramática perfeita, mas não faz sentido. A fase confere tipos e declarações.</div>
+      <div><span class="em">⚙️</span><b>Execução</b>"Divida o bolo por zero pessoas". A frase é válida; o problema só aparece na hora de fazer.</div>
+    </div></div>
+  <div class="card vids"><h3>📺 Pra entender o conjunto</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=Q5lLGCOSYIk" target="_blank" rel="noopener noreferrer"><span class="vid-t">Aula 00 – Introdução, fases e estrutura de um compilador</span><span class="vid-m">Judson Santiago · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=o0HgJwttLgo" target="_blank" rel="noopener noreferrer"><span class="vid-t">Visão geral de compiladores e compilação</span><span class="vid-m">André Santanchè · PT</span></a></li>
+    </ul></div>
+</section>
+
+<section id="fases" data-title="Fases e erros">
+  <h2>Léxico: o scanner lendo letra por letra</h2>
+  <div class="plain"><b>Em português claro</b>O scanner é um leitor com uma lupa. Ele anda pelo texto e vai juntando letras em "palavras" (<b>tokens</b>): nomes (<code>id</code>), números (<code>num</code>) e símbolos (<code>op</code>). Se encontra algo que não encaixa em nenhum tipo, para e reclama: <b>erro léxico</b>. Experimente digitar <code>i = 1A</code> ou <code>x = 5 # 2</code>.</div>
+  <div class="card">
+    <div class="ctrl"><input type="text" id="scIn" value="a = 2 * b + c" aria-label="Código"><button class="btn" data-sc="i = 1A">1A</button><button class="btn" data-sc="x = 5 # 2">#</button></div>
+    <div id="scW"></div></div>
+  <div class="tip"><b>Truque para classificar erros:</b> (1) um token <i>sozinho</i> já está errado? → <b>léxico</b>. (2) a sequência dos tokens viola a gramática? → <b>sintático</b>. (3) os tipos/declarações fazem sentido? → <b>semântico</b>. (4) tudo passou? só rodando descobre → <b>execução</b>.</div>
+  <div class="card"><h3>Treino: em que fase esse erro aparece?</h3><div id="quizFases"></div></div>
+  <div class="card"><h3>Caça-erros: ache e classifique (estilo Q1/Q2)</h3>
+    <div class="plain"><b>Em português claro</b>Leia o código três vezes, com três "óculos": como <b>scanner</b> (cada pedaço é uma palavra válida?), como <b>parser</b> (a ordem está certa?), como <b>verificador de tipos</b> (faz sentido?). Por último, imagine <b>rodando</b> (algo quebra com os valores?). Marque o tipo de erro em cada linha e clique em <b>conferir</b>.</div>
+    <div class="ctrl"><div class="seg" id="huntSeg"></div></div><div id="huntW"></div></div>
+  <div class="card vids"><h3>📺 Pra entender o léxico</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=xiaVrjKC19k" target="_blank" rel="noopener noreferrer"><span class="vid-t">Compiladores: Análise Léxica</span><span class="vid-m">Marcela Leite · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=Hx4vrxeLU90" target="_blank" rel="noopener noreferrer"><span class="vid-t">Análise Léxica</span><span class="vid-m">Filipe Braida · PT</span></a></li>
+    </ul></div>
+</section>
+
+<section id="lexico" data-title="Léxico / AFD">
+  <h2>Expressões regulares e autômatos (AFD)</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Como o scanner decide se um pedaço de texto é um token? Cada token tem uma "receita" escrita como <b>expressão regular</b>. Essa receita vira um <b>mapa de estados</b> (o <b>AFD</b>): você começa no estado inicial, a cada caractere segue a seta correspondente, e no fim <b>aceita se parou num estado final</b> (círculo duplo). Se não existe seta para o caractere, ou se terminou num estado não final, <b>rejeita</b>.</div>
+  <div class="card">
+    <div class="ctrl"><div class="seg" id="dfaSeg"></div><span>regex: <code id="dfaRe"></code></span></div>
+    <div class="ctrl"><input type="text" id="dfaIn" aria-label="Texto a testar"><span id="dfaEx"></span></div>
+    <div id="dfaW"></div></div>
+  <div class="row">
+    <div class="card"><h3>Como ler uma regex</h3><div class="tbl"><table>
+      <tr><td><code>[0-9]</code></td><td>um caractere entre 0 e 9</td></tr>
+      <tr><td><code>x+</code></td><td>uma ou mais vezes <code>x</code></td></tr>
+      <tr><td><code>x*</code></td><td>zero ou mais vezes</td></tr>
+      <tr><td><code>x?</code> ou <code>( x )?</code></td><td>opcional</td></tr>
+      <tr><td><code>a | b</code></td><td>a <i>ou</i> b</td></tr></table></div></div>
+    <div class="card"><h3>Receita: regex → AFD</h3><ol class="steps">
+      <li>Desenhe o caminho do <b>caso mais simples</b> que é aceito (um dígito).</li>
+      <li>Onde algo pode <b>repetir</b> (<code>+</code>, <code>*</code>), faça um <b>laço</b> no estado.</li>
+      <li>Onde algo é <b>opcional</b>, saia por dois caminhos (um termina ali mesmo).</li>
+      <li>Marque como <b>final</b> todo estado onde a regex já "está completa". Um estado onde ainda falta algo (como depois do <code>.</code>) <b>não é final</b>.</li></ol></div>
+  </div>
+  <div class="card vids"><h3>📺 Pra entender regex e AFD</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=zoEBnC9BXcU" target="_blank" rel="noopener noreferrer"><span class="vid-t">Aula 12 – Expressões Regulares, tokens, padrões e lexemas</span><span class="vid-m">Judson Santiago · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=uypUSVRzyEQ" target="_blank" rel="noopener noreferrer"><span class="vid-t">Transformando uma expressão regular em um AFN</span><span class="vid-m">Carla Quem Disse · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=PQ58OpiReqU" target="_blank" rel="noopener noreferrer"><span class="vid-t">Passo de ER a AFD, exemplo (a|l)b*</span><span class="vid-m">Tus Clases Online · ES</span></a></li>
+    </ul></div>
+</section>
+
+<section id="exe" data-title="Código → executável">
+  <h2>Do <code>prog.c</code> ao executável</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Fazer um programa rodar é uma <b>linha de montagem</b> com 4 máquinas. Cada uma pega o arquivo da anterior e entrega outro. Aperte ▶ e veja o que acontece com um programinha de 4 linhas.</div>
+  <div class="card" id="gccW"></div>
+  <div class="card"><h3>Compilar × interpretar × JIT</h3>
+    <div class="plain"><b>Em português claro</b>Imagine traduzir um livro. <b>AOT</b>: traduz o livro <i>inteiro</i> antes de começar a ler (demora no começo, depois voa). <b>Interpretador</b>: um tradutor ao lado, que traduz <i>frase por frase enquanto você lê</i>, toda vez (começa na hora, mas é sempre lento). <b>JIT</b>: começa traduzindo frase por frase e, ao notar que você relê o mesmo capítulo vezes e vezes, <i>traduz aquele capítulo de vez</i>.</div>
+    <div class="ctrl"><label>repetições do laço: <b id="aotNv"></b></label><input type="range" id="aotN" min="1" max="60" value="25"></div>
+    <div id="aotW"></div>
+    <div class="mute">Modelo ilustrativo (tempos relativos): <span class="chip warn">compilar</span> <span class="chip">interpretar</span> <span class="chip ok">rodar nativo</span>. Mexa na barra: para poucas repetições o interpretador vence; para muitas, AOT e JIT.</div>
+    <div class="tip"><b>Exemplos:</b> AOT = gcc (C). Interpretação = CPython, shell. JIT = JVM HotSpot, V8 (JavaScript). Java faz as duas coisas: compila para <i>bytecode</i> (<code>javac</code>) e a JVM interpreta/JIT-compila o bytecode.</div></div>
+</section>
+
+<section id="memoria" data-title="Memória">
+  <h2>Onde cada variável mora?</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Pense numa casa. <b>Estática</b> = os móveis fixos: ficam lá a casa toda. <b>Pilha</b> = uma pilha de pratos: cada chamada de função põe um prato novo em cima e, ao terminar, o prato sai sozinho. <b>Heap</b> = um depósito: você pede espaço quando quer e <b>tem que devolver</b> (<code>free</code>); se esquecer, o espaço fica ocupado para sempre (vazamento).<br>
+    A pergunta que resolve tudo: <b>quem aloca e quem libera?</b></div>
+  <div class="card"><h3>Veja um programa rodando</h3>
+    <div class="ctrl"><div class="seg" id="mvSeg"></div></div>
+    <div id="mvW"></div></div>
+  <div class="card"><div class="row">
+    <div><h3>Mapa da memória (clique)</h3><div class="mem" id="mem"></div></div>
+    <div id="memInfo"></div></div></div>
+  <div class="card"><h3>Escopo ≠ tempo de vida</h3>
+    <div class="plain"><b>Em português claro</b>Escopo = <i>quem consegue enxergar</i> o nome. Tempo de vida = <i>por quanto tempo</i> a coisa existe. Uma pessoa pode estar trancada num quarto (escopo pequeno) e morar na casa para sempre (vida longa): é o <code>static</code> dentro de função.</div>
+    <div class="tbl"><table>
+      <tr><th>Declaração</th><th>Escopo</th><th>Vida</th><th>Área</th></tr>
+      <tr><td><code>int g;</code> (global)</td><td>arquivo todo</td><td>programa inteiro</td><td><span class="chip">estática</span></td></tr>
+      <tr><td><code>int x;</code> dentro de função</td><td>local</td><td>até a função retornar</td><td><span class="chip warn">pilha</span></td></tr>
+      <tr><td><code>static int n;</code> dentro de função</td><td>local</td><td>programa inteiro</td><td><span class="chip">estática</span></td></tr>
+      <tr><td><code>malloc(...)</code></td><td>depende do ponteiro</td><td>até o <code>free</code></td><td><span class="chip ok">heap</span></td></tr>
+    </table></div></div>
+  <div class="card"><h3>Escopo léxico × escopo dinâmico</h3>
+    <div class="plain"><b>Em português claro</b>Quando uma função usa um nome que não é dela (<code>x</code>), onde procurar? <b>Léxico</b>: no lugar onde ela foi <i>escrita</i> (olhando o texto, como a planta de um prédio). <b>Dinâmico</b>: em <i>quem a chamou</i> (olhando a pilha de chamadas, no momento da execução). C, Java, Python e quase todas usam léxico.</div>
+    <div class="ctrl"><div class="seg" id="escSeg"></div></div><div id="escW"></div></div>
+  <div class="card"><h3>Treino: onde mora?</h3><div id="quizMem"></div></div>
+  <div class="card vids"><h3>📺 Pra entender memória e escopo</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=Qezouqaoxlo" target="_blank" rel="noopener noreferrer"><span class="vid-t">Memórias Static, Stack e Heap (exemplos em Rust)</span><span class="vid-m">Bruno Cesar Rocha · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=U3Hlwf0xSNo" target="_blank" rel="noopener noreferrer"><span class="vid-t">Memory: stack, heap, scope, and lifetime</span><span class="vid-m">Coding Affliction · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="java" data-title="Java: valor e vínculo">
+  <h2>Java: passagem por valor e vínculo</h2>
+  <div class="card"><h3>Java sempre passa por valor</h3>
+    <div class="plain"><b>Em português claro</b>Imagine que <code>joao</code> é um <b>cartão com o endereço de uma casa</b>. Ao chamar o método, Java entrega uma <b>fotocópia</b> do cartão. Com a cópia você pode ir à casa e mexer nos móveis (o dono vê!). Mas se você apenas <b>rabiscar a cópia</b> para outro endereço, o cartão original continua igual.</div>
+    <div class="ctrl"><div class="seg" id="jvSeg"></div></div>
+    <div id="jv"></div></div>
+  <div class="card"><h3>Vínculo estático × dinâmico</h3>
+    <div class="plain"><b>Em português claro</b>A pergunta é: <b>quem decide qual método chamar</b>? Se o <i>compilador</i> decide olhando o tipo escrito no código → <b>estático</b>. Se só dá para saber <i>rodando</i>, olhando o objeto de verdade → <b>dinâmico</b> (via <i>vtable</i>, uma tabela de métodos de cada classe).</div>
+    <div id="vtW"></div>
+    <div id="quizVin" style="margin-top:14px"></div></div>
+  <div class="card vids"><h3>📺 Pra entender passagem por valor</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=SEdXsA-6_7M" target="_blank" rel="noopener noreferrer"><span class="vid-t">Java – Métodos – Passagem de parâmetros</span><span class="vid-m">Bruno Ferreira · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=-5NC5_sI-vQ" target="_blank" rel="noopener noreferrer"><span class="vid-t">Java is ALWAYS Pass By Value. Here&#x27;s Why</span><span class="vid-m">Coding with John · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="parsing" data-title="Parsing LL / LR">
+  <h2>Análise sintática, passo a passo</h2>
+  <div class="plain big"><b>Em português claro</b>
+    O parser confere se a "frase" segue a gramática, <b>montando uma árvore</b>. Há dois jeitos:<br>
+    <b>LR (bottom-up)</b> = montar um quebra-cabeça: vai <i>empilhando peças</i> (shift) e, quando um grupo de peças forma uma regra, <i>junta</i> (reduce) numa peça maior, até sobrar uma só.<br>
+    <b>LL (top-down)</b> = ter a foto da caixa e ir <i>dividindo</i> em pedaços (expandir) até chegar nas peças pequenas.<br>
+    Digite uma entrada e aperte ▶. A <b>árvore cresce ao vivo</b> embaixo; a célula da tabela usada fica destacada.</div>
+  <div class="card">
+    <div class="ctrl"><div class="seg" id="pSeg"></div>
+      <input type="text" id="pIn" value="id + id * id" aria-label="Entrada">
+      <button class="btn" id="pEx1">(id+id)*id</button><button class="btn" id="pEx2">id + * id (erro)</button></div>
+    <div id="pStep"></div>
+    <div class="row" style="margin-top:14px">
+      <div><div id="pGram"></div></div>
+      <div style="flex:2 1 420px"><div id="pTab"></div></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Receita: tabela LR(0) / SLR(1)</h3><ol class="steps">
+      <li><b>Aumente</b> a gramática: <code>S' → S</code>.</li>
+      <li><b>Estado 0</b> = fecho de <code>S' → .S</code> (ponto antes de não terminal ⇒ adicione as produções dele).</li>
+      <li>Para cada símbolo X após um ponto: <b>goto(I, X)</b> (avance o ponto e feche). Reuse estados iguais.</li>
+      <li>goto em terminal ⇒ <code>shift</code>; em não terminal ⇒ coluna <i>goto</i>; <code>S'→S.</code> ⇒ <code>acc</code> em <code>$</code>.</li>
+      <li>Item completo <code>A→α.</code> ⇒ <code>reduce</code>: em <b>LR(0)</b> em todas as colunas; em <b>SLR(1)</b> só em <b>FOLLOW(A)</b>.</li>
+      <li>Duas ações na mesma célula ⇒ <b>conflito</b>.</li></ol></div>
+    <div class="card"><h3>Receita: tabela LL(1)</h3><ol class="steps">
+      <li>Elimine recursão à esquerda: <code>A→Aα|β</code> vira <code>A→βA'</code>, <code>A'→αA'|ε</code>.</li>
+      <li><b>Fatore</b> prefixos comuns.</li>
+      <li>Calcule <b>FIRST</b> e <b>FOLLOW</b>.</li>
+      <li>Para <code>A→α</code>: coloque nas colunas de FIRST(α); se α deriva ε, também em FOLLOW(A).</li>
+      <li>Uma produção por célula, senão <b>não é LL(1)</b>.</li></ol>
+      <div class="tbl"><table><tr><th></th><th>FIRST</th><th>FOLLOW</th></tr>
+        <tr><td>E, T, F</td><td class="mono">{ ( , id }</td><td class="mono">E:{ ) $ } · T:{+ ) $} · F:{* + ) $}</td></tr>
+        <tr><td>E'</td><td class="mono">{ + , ε }</td><td class="mono">{ ) $ }</td></tr>
+        <tr><td>T'</td><td class="mono">{ * , ε }</td><td class="mono">{ + ) $ }</td></tr></table></div></div>
+  </div>
+  <div class="card"><h3>Gramática ambígua e como consertar (Q9)</h3>
+    <div class="plain"><b>Em português claro</b>Uma gramática é <b>ambígua</b> quando a mesma frase pode ser desenhada de <i>duas formas</i> (duas árvores). É como "<i>vi o homem com o telescópio</i>": quem tem o telescópio? Em compiladores a árvore decide <b>quem calcula primeiro</b>, então a ambiguidade tem que sumir.</div>
+    <div class="ctrl"><div class="seg" id="ambSeg"></div></div><div id="ambW"></div></div>
+  <div class="card"><h3>Pós-fixa com pilha (Q16, Q17, Q24)</h3>
+    <div class="plain"><b>Em português claro</b>Pós-fixa = escrever o <b>operador depois</b> dos operandos (<code>a b +</code>), assim não precisa de parênteses. Para calcular, use uma <b>pilha</b>: números entram; ao ver um operador, ele <i>tira os dois de cima</i>, faz a conta e <i>devolve o resultado</i>. Numa tradução dirigida pela sintaxe em LR, imprimir o operador a cada <i>redução</i> produz exatamente esta ordem.</div>
+    <div class="ctrl"><input type="text" id="pfIn" value="(a + b) * c" aria-label="Expressão"><input type="text" id="pfVal" value="a=2, b=3, c=4" aria-label="Valores" style="flex:0 1 200px"></div>
+    <div id="pfW"></div></div>
+  <div class="card"><h3>Escada de poder</h3>
+    <div class="ladder"><div style="background:var(--c4)">LR(0)<small>reduz sempre</small></div><div style="background:var(--c1)">SLR(1)<small>só em FOLLOW</small></div><div style="background:var(--c2)">LALR(1)<small>lookahead por estado fundido</small></div><div style="background:var(--c3)">LR(1)<small>lookahead exato</small></div></div>
+    <p class="mute">Cada degrau é mais poderoso. A diferença está só em <b>quando permitir uma redução</b>.</p>
+    <div class="tip"><b>Por que <code>L → L , T id</code> impede LL(1)?</b> Recursão à esquerda gera laço infinito no top-down (para expandir <code>L</code> ele expande <code>L</code> de novo, sem consumir nada).</div></div>
+  <div class="card vids"><h3>📺 Pra entender LL e LR</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=8evMAwPF_vc" target="_blank" rel="noopener noreferrer"><span class="vid-t">Aula 22 – Analisador Preditivo (LL, tabela de reconhecimento)</span><span class="vid-m">Judson Santiago · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=-pSmBi5psLA" target="_blank" rel="noopener noreferrer"><span class="vid-t">Tabelas First e Follow de uma gramática LL(1)</span><span class="vid-m">Samuel Santos · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=MpYeGrm-vDQ" target="_blank" rel="noopener noreferrer"><span class="vid-t">Compiladores 13 – Algoritmo de análise SLR(1), com exercício</span><span class="vid-m">Aulas de Computação · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=YjEck_rmrQs" target="_blank" rel="noopener noreferrer"><span class="vid-t">Creating SLR(1) and LR(0) Parsing Tables with Conflict Resolution</span><span class="vid-m">Advanced Maths · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="lab" data-title="Laboratório de gramáticas">
+  <h2>Laboratório: ponha a SUA gramática e confira a resposta</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Aqui você faz o que a prova pede (calcular FIRST/FOLLOW, montar o autômato, preencher a tabela) <b>sem sofrer</b>: escolha um exemplo ou escreva a sua gramática, e o laboratório mostra cada resultado <b>com a explicação do caminho</b>. Resolva no papel e use isto para <b>conferir</b>. Formato: uma produção por linha, <code>A -&gt; a B | c</code>, símbolos separados por espaço, <code>eps</code> para vazio. A primeira linha é o símbolo inicial.</div>
+  <div class="card">
+    <div class="ctrl"><select id="labPre" aria-label="Exemplos"></select><span id="labVerdict"></span></div>
+    <textarea class="gin" id="labG" spellcheck="false" aria-label="Gramática"></textarea>
+    <div class="err" id="labErr"></div>
+    <input type="text" id="labIn" style="display:none">
+    <div class="ctrl"><div class="seg tabs2" id="labSeg"></div></div>
+    <div id="labView"></div></div>
+</section>
+
+<section id="jvm" data-title="JVM / Jasmin">
+  <h2>Assembly da JVM: gerador e simulador</h2>
+  <div class="plain big"><b>Em português claro</b>A JVM não tem "variáveis temporárias": ela usa uma <b>pilha de bandeja</b>. Para somar, você <b>põe os dois números na bandeja</b>, manda <code>iadd</code>, e ele tira os dois e devolve a soma. Por isso a conta vira <b>pós-fixa</b>: primeiro os operandos, depois o operador. Escreva um trecho de Java, o gerador produz o Jasmin <b>e mostra a profundidade da pilha</b> a cada linha (é o que define o <code>.limit stack</code>).</div>
+  <div class="card">
+    <div class="ctrl"><select id="jvPre" aria-label="Exemplos"></select></div>
+    <textarea class="gin" id="jvSrc" spellcheck="false" aria-label="Programa" style="min-height:70px"></textarea>
+    <div class="ctrl"><label>slots (em ordem, depois de <code>args</code>=0): <input type="text" id="jvSlots" style="flex:0 1 160px"></label>
+      <label>valores iniciais: <input type="text" id="jvVals" style="flex:0 1 200px"></label></div>
+    <div class="mute">Aceita: atribuição, <code>println(...)</code>, <code>if</code>/<code>else</code>, <code>while</code>, <code>{ }</code>, e condições com <code>&amp;&amp; || !</code>.</div>
+    <div id="jvW"></div></div>
+  <div class="card"><h3>Receita (Q13)</h3><ol class="steps">
+    <li><b>Numere os slots:</b> <code>args</code>=0, <code>a</code>=1, <code>b</code>=2, <code>c</code>=3… (<code>iload_1</code> até <code>_3</code> têm forma curta; a partir de 4 escreva <code>iload 4</code>).</li>
+    <li><b>Expressões viram pós-fixa:</b> empilhe operandos, depois aplique o operador. Resultado final fica no topo.</li>
+    <li><b><code>if</code>:</b> gere o teste <b>invertido</b> e pule para o fim se for falso (<code>ifle</code>, <code>if_icmpge</code>…). Com <code>else</code>, termine o <code>then</code> com <code>goto</code> que pula o else.</li>
+    <li><b><code>&amp;&amp;</code>:</b> curto-circuito, um desvio por condição, ambos para o mesmo rótulo de "falso". <b><code>||</code>:</b> se a 1ª é verdadeira, pula direto para o <code>then</code>.</li>
+    <li><code>println</code> exige: <code>getstatic System.out</code>, <b>depois</b> o argumento, depois <code>invokevirtual</code>.</li>
+    <li><b><code>.limit stack</code></b> = maior profundidade da pilha. <b><code>.limit locals</code></b> = nº de slots (inclui <code>args</code>).</li></ol></div>
+  <div class="card"><h3>Autoteste da P1</h3><p class="mute">Pense na resposta antes de abrir.</p><div id="auto"></div></div>
+  <div class="card vids"><h3>📺 Pra entender JVM e Jasmin</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=g1Tj84JlHEI" target="_blank" rel="noopener noreferrer"><span class="vid-t">COMP3131 Week 10: Code generation (Java → Jasmin à mão)</span><span class="vid-m">Applied Modern C++ · EN</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=rPyqB1l4gko" target="_blank" rel="noopener noreferrer"><span class="vid-t">JVM Bytecode for Dummies (and the Rest of Us Too)</span><span class="vid-m">Oracle Learning · EN</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=2-iCwCrvbQk" target="_blank" rel="noopener noreferrer"><span class="vid-t">22. JVM Bytecode Instructions</span><span class="vid-m">Norswap · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="pratica" data-title="Pratique (estilo prova)">
+  <h2>Questões estilo prova, com ajuda em degraus</h2>
+  <div class="plain big"><b>Em português claro</b>Estas são as 12 questões do simulado da P1. Para cada uma: <b>tente no papel</b>; se travar, abra uma <b>dica</b> (cada uma ajuda um pouco mais); depois use o botão da <b>ferramenta</b> para ver o problema animado e <b>conferir</b>; por último, a <b>solução</b>. Fazer assim ensina mais do que ler o gabarito direto.</div>
+  <div id="exP1"></div>
+</section>

@@ -1,0 +1,23 @@
+cabal-version: 3.0
+name:          ExprLet
+version:       0.1.0.0
+build-type:    Simple
+
+executable ExprLet
+    main-is: ExprLet.hs
+
+    other-modules:
+        AST
+        Eval
+        Token
+        Lex
+        Parser
+
+    build-depends:
+        base >= 4.7 && < 5,
+        array
+    build-tool-depends:
+        alex:alex,
+        happy:happy
+
+    default-language: Haskell2010

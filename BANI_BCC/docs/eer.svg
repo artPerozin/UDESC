@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1010" viewBox="0 0 1700 1010" font-family="Helvetica, Arial, sans-serif">
+<rect width="1700" height="1010" fill="#fff"/>
+<line x1="732.0" y1="161" x2="732.0" y2="195" stroke="#222"/>
+<line x1="738.0" y1="161" x2="738.0" y2="195" stroke="#222"/>
+<circle cx="735.0" cy="211" r="16" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="735" y="216" font-size="14" font-weight="bold" text-anchor="middle" >d</text>
+<line x1="735.0" y1="227" x2="485" y2="260" stroke="#222" stroke-width="1.5"/>
+<line x1="735.0" y1="227" x2="985" y2="260" stroke="#222" stroke-width="1.5"/>
+<text x="759" y="215" font-size="11" font-weight="normal" text-anchor="start" font-style="italic">total, disjunta</text>
+<rect x="692" y="652" width="246" height="166" fill="none" stroke="#222" stroke-dasharray="6 4" rx="6"/>
+<text x="815" y="836" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">entidade associativa SESSAO × SETOR</text>
+<line x1="485" y1="353" x2="485" y2="440" stroke="#222" stroke-width="1.5"/>
+<rect x="454" y="386" width="63" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="485" y="400" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">realiza</text>
+<text x="489" y="363" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<text x="489" y="422" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<line x1="270" y1="496" x2="370" y2="506" stroke="#222" stroke-width="1.5"/>
+<rect x="285" y="491" width="70" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="320" y="505" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">desconta</text>
+<text x="290" y="494" font-size="12" font-weight="bold" text-anchor="start" >0..1</text>
+<text x="358" y="500" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<line x1="485" y1="571" x2="485" y2="660" stroke="#222" stroke-width="1.5"/>
+<rect x="457" y="606" width="56" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="485" y="620" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">contém</text>
+<text x="489" y="581" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<text x="489" y="642" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<line x1="420" y1="571" x2="220" y2="660" stroke="#222" stroke-width="1.5"/>
+<rect x="268" y="606" width="105" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="320" y="620" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">é quitado por</text>
+<text x="392" y="581" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<text x="256" y="642" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<line x1="600" y1="716" x2="700" y2="735" stroke="#222" stroke-width="1.5"/>
+<rect x="629" y="716" width="42" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="650" y="730" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">é de</text>
+<text x="620" y="715" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<text x="688" y="728" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<line x1="815" y1="533" x2="815" y2="660" stroke="#222" stroke-width="1.5"/>
+<rect x="784" y="586" width="63" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="815" y="600" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">oferece</text>
+<text x="819" y="549" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<text x="819" y="636" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<line x1="1030" y1="756" x2="930" y2="735" stroke="#222" stroke-width="1.5"/>
+<rect x="952" y="736" width="56" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="980" y="750" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">recebe</text>
+<text x="1018" y="749" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<text x="950" y="734" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<line x1="1030" y1="524" x2="930" y2="486" stroke="#222" stroke-width="1.5"/>
+<rect x="962" y="496" width="35" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="980" y="510" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">tem</text>
+<text x="1018" y="514" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<text x="950" y="489" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<line x1="1050" y1="353" x2="1145" y2="440" stroke="#222" stroke-width="1.5"/>
+<rect x="1062" y="386" width="70" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="1098" y="400" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">organiza</text>
+<text x="1069" y="363" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<text x="1134" y="422" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<line x1="1210" y1="440" x2="1470" y2="344" stroke="#222" stroke-width="1.5"/>
+<rect x="1280" y="382" width="119" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="1340" y="396" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">classificado em</text>
+<text x="1256" y="421" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<text x="1432" y="355" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<line x1="1260" y1="524" x2="1420" y2="506" stroke="#222" stroke-width="1.5"/>
+<rect x="1302" y="505" width="77" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="1340" y="519" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">ocorre em</text>
+<text x="1290" y="517" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<text x="1398" y="505" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<line x1="1535" y1="571" x2="1260" y2="756" stroke="#222" stroke-width="1.5"/>
+<rect x="1345" y="654" width="105" height="20" fill="#fff" stroke="#222" rx="10"/>
+<text x="1398" y="668" font-size="11" font-weight="normal" text-anchor="middle" font-style="italic">é dividido em</text>
+<text x="1495" y="597" font-size="12" font-weight="bold" text-anchor="start" >1</text>
+<text x="1308" y="722" font-size="12" font-weight="bold" text-anchor="start" >N</text>
+<rect x="620" y="30" width="230" height="131" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="620" y="30" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="735" y="48" font-size="13" font-weight="bold" text-anchor="middle" >USUARIO</text>
+<text x="630" y="71" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="630" y1="73" x2="643" y2="73" stroke="#222"/>
+<text x="630" y="90" font-size="12" font-weight="normal" text-anchor="start" >nome</text>
+<text x="630" y="109" font-size="12" font-weight="normal" text-anchor="start" >email (único)</text>
+<text x="630" y="128" font-size="12" font-weight="normal" text-anchor="start" >senha_hash</text>
+<text x="630" y="147" font-size="12" font-weight="normal" text-anchor="start" >data_cadastro</text>
+<rect x="370" y="260" width="230" height="93" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="370" y="260" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="485" y="278" font-size="13" font-weight="bold" text-anchor="middle" >CLIENTE</text>
+<text x="380" y="301" font-size="12" font-weight="normal" text-anchor="start" >#usuario_id</text>
+<line x1="380" y1="303" x2="449" y2="303" stroke="#222"/>
+<text x="380" y="320" font-size="12" font-weight="normal" text-anchor="start" >cpf (único)</text>
+<text x="380" y="339" font-size="12" font-weight="normal" text-anchor="start" >data_nascimento</text>
+<rect x="870" y="260" width="230" height="93" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="870" y="260" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="985" y="278" font-size="13" font-weight="bold" text-anchor="middle" >ORGANIZADOR</text>
+<text x="880" y="301" font-size="12" font-weight="normal" text-anchor="start" >#usuario_id</text>
+<line x1="880" y1="303" x2="949" y2="303" stroke="#222"/>
+<text x="880" y="320" font-size="12" font-weight="normal" text-anchor="start" >cnpj (único)</text>
+<text x="880" y="339" font-size="12" font-weight="normal" text-anchor="start" >razao_social</text>
+<rect x="40" y="440" width="230" height="112" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="40" y="440" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="155" y="458" font-size="13" font-weight="bold" text-anchor="middle" >CUPOM</text>
+<text x="50" y="481" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="50" y1="483" x2="63" y2="483" stroke="#222"/>
+<text x="50" y="500" font-size="12" font-weight="normal" text-anchor="start" >codigo (único)</text>
+<text x="50" y="519" font-size="12" font-weight="normal" text-anchor="start" >percentual</text>
+<text x="50" y="538" font-size="12" font-weight="normal" text-anchor="start" >validade</text>
+<rect x="370" y="440" width="230" height="131" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="370" y="440" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="485" y="458" font-size="13" font-weight="bold" text-anchor="middle" >PEDIDO</text>
+<text x="380" y="481" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="380" y1="483" x2="393" y2="483" stroke="#222"/>
+<text x="380" y="500" font-size="12" font-weight="normal" text-anchor="start" >data_pedido</text>
+<text x="380" y="519" font-size="12" font-weight="normal" text-anchor="start" >status</text>
+<text x="380" y="538" font-size="12" font-weight="normal" text-anchor="start" >#cliente_id</text>
+<text x="380" y="557" font-size="12" font-weight="normal" text-anchor="start" >#cupom_id</text>
+<rect x="40" y="660" width="230" height="131" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="40" y="660" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="155" y="678" font-size="13" font-weight="bold" text-anchor="middle" >PAGAMENTO</text>
+<text x="50" y="701" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="50" y1="703" x2="63" y2="703" stroke="#222"/>
+<text x="50" y="720" font-size="12" font-weight="normal" text-anchor="start" >forma</text>
+<text x="50" y="739" font-size="12" font-weight="normal" text-anchor="start" >valor</text>
+<text x="50" y="758" font-size="12" font-weight="normal" text-anchor="start" >data_pagamento</text>
+<text x="50" y="777" font-size="12" font-weight="normal" text-anchor="start" >#pedido_id</text>
+<rect x="370" y="660" width="230" height="112" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="370" y="660" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="485" y="678" font-size="13" font-weight="bold" text-anchor="middle" >INGRESSO</text>
+<text x="380" y="701" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="380" y1="703" x2="393" y2="703" stroke="#222"/>
+<text x="380" y="720" font-size="12" font-weight="normal" text-anchor="start" >codigo (único)</text>
+<text x="380" y="739" font-size="12" font-weight="normal" text-anchor="start" >#pedido_id</text>
+<text x="380" y="758" font-size="12" font-weight="normal" text-anchor="start" >#tipo_ingresso_id</text>
+<rect x="700" y="440" width="230" height="93" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="700" y="440" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="815" y="458" font-size="13" font-weight="bold" text-anchor="middle" >SESSAO</text>
+<text x="710" y="481" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="710" y1="483" x2="723" y2="483" stroke="#222"/>
+<text x="710" y="500" font-size="12" font-weight="normal" text-anchor="start" >data_hora</text>
+<text x="710" y="519" font-size="12" font-weight="normal" text-anchor="start" >#evento_id</text>
+<rect x="700" y="660" width="230" height="150" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="700" y="660" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="815" y="678" font-size="13" font-weight="bold" text-anchor="middle" >TIPO_INGRESSO</text>
+<text x="710" y="701" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="710" y1="703" x2="723" y2="703" stroke="#222"/>
+<text x="710" y="720" font-size="12" font-weight="normal" text-anchor="start" >nome</text>
+<text x="710" y="739" font-size="12" font-weight="normal" text-anchor="start" >preco</text>
+<text x="710" y="758" font-size="12" font-weight="normal" text-anchor="start" >quantidade</text>
+<text x="710" y="777" font-size="12" font-weight="normal" text-anchor="start" >#sessao_id</text>
+<text x="710" y="796" font-size="12" font-weight="normal" text-anchor="start" >#setor_id</text>
+<rect x="1030" y="440" width="230" height="169" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="1030" y="440" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="1145" y="458" font-size="13" font-weight="bold" text-anchor="middle" >EVENTO</text>
+<text x="1040" y="481" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="1040" y1="483" x2="1053" y2="483" stroke="#222"/>
+<text x="1040" y="500" font-size="12" font-weight="normal" text-anchor="start" >titulo</text>
+<text x="1040" y="519" font-size="12" font-weight="normal" text-anchor="start" >descricao</text>
+<text x="1040" y="538" font-size="12" font-weight="normal" text-anchor="start" >classificacao_etaria</text>
+<text x="1040" y="557" font-size="12" font-weight="normal" text-anchor="start" >#organizador_id</text>
+<text x="1040" y="576" font-size="12" font-weight="normal" text-anchor="start" >#categoria_id</text>
+<text x="1040" y="595" font-size="12" font-weight="normal" text-anchor="start" >#local_id</text>
+<rect x="1420" y="270" width="230" height="74" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="1420" y="270" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="1535" y="288" font-size="13" font-weight="bold" text-anchor="middle" >CATEGORIA_EVENTO</text>
+<text x="1430" y="311" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="1430" y1="313" x2="1443" y2="313" stroke="#222"/>
+<text x="1430" y="330" font-size="12" font-weight="normal" text-anchor="start" >nome (único)</text>
+<rect x="1420" y="440" width="230" height="131" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="1420" y="440" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="1535" y="458" font-size="13" font-weight="bold" text-anchor="middle" >LOCAL</text>
+<text x="1430" y="481" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="1430" y1="483" x2="1443" y2="483" stroke="#222"/>
+<text x="1430" y="500" font-size="12" font-weight="normal" text-anchor="start" >nome</text>
+<text x="1430" y="519" font-size="12" font-weight="normal" text-anchor="start" >cidade</text>
+<text x="1430" y="538" font-size="12" font-weight="normal" text-anchor="start" >uf</text>
+<text x="1430" y="557" font-size="12" font-weight="normal" text-anchor="start" >endereco</text>
+<rect x="1030" y="700" width="230" height="112" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="1026" y="696" width="238" height="120" fill="none" stroke="#222"/>
+<rect x="1030" y="700" width="230" height="26" fill="#e6eef8" stroke="#222" stroke-width="1.5"/>
+<text x="1145" y="718" font-size="13" font-weight="bold" text-anchor="middle" >SETOR (fraca)</text>
+<text x="1040" y="741" font-size="12" font-weight="normal" text-anchor="start" >id</text>
+<line x1="1040" y1="743" x2="1053" y2="743" stroke="#222"/>
+<text x="1040" y="760" font-size="12" font-weight="normal" text-anchor="start" >nome</text>
+<text x="1040" y="779" font-size="12" font-weight="normal" text-anchor="start" >capacidade</text>
+<text x="1040" y="798" font-size="12" font-weight="normal" text-anchor="start" >#local_id</text>
+<text x="40" y="40" font-size="18" font-weight="bold" text-anchor="start" >Esquema EER — Plataforma de ingressos</text>
+<text x="40" y="62" font-size="12" font-weight="normal" text-anchor="start" >Sublinhado = chave primária · # = chave estrangeira · cardinalidades junto às entidades</text>
+<text x="40" y="850" font-size="14" font-weight="bold" text-anchor="start" >Regras de integridade (observações)</text>
+<text x="40" y="874" font-size="12" font-weight="normal" text-anchor="start" >RI1: ingressos vendidos de um TIPO_INGRESSO (pedidos não cancelados) não podem exceder sua quantidade.</text>
+<text x="40" y="896" font-size="12" font-weight="normal" text-anchor="start" >RI2: não se vende ingresso de SESSAO cuja data_hora já passou.</text>
+<text x="40" y="918" font-size="12" font-weight="normal" text-anchor="start" >RI3: um USUARIO é CLIENTE ou ORGANIZADOR, nunca ambos (generalização total e disjunta).</text>
+<text x="40" y="940" font-size="12" font-weight="normal" text-anchor="start" >RI4: total do PEDIDO = soma dos preços dos INGRESSOs menos o percentual do CUPOM (calculado, não armazenado).</text>
+<text x="40" y="962" font-size="12" font-weight="normal" text-anchor="start" >RI5: preco &gt;= 0; quantidade &gt; 0; status do PEDIDO em {PENDENTE, PAGO, CANCELADO}.</text>
+</svg>

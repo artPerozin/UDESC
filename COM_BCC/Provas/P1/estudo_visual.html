@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compiladores P1 — Estudo Visual</title>
+<style>
+:root{
+  --bg:#f5f4ef;--card:#fff;--ink:#1c1d22;--mute:#686873;--line:#e4e2da;--line2:#c9c6bb;
+  --acc:#3a5bd9;--acc-soft:#e6ebff;--ok:#237a3b;--ok-soft:#def5e4;--bad:#c42b2b;--bad-soft:#fde6e6;
+  --warn:#b36b00;--warn-soft:#fff0d6;--code:#f0eee7;--onacc:#fff;
+  --c1:#3a5bd9;--c2:#7a3ad9;--c3:#d9573a;--c4:#1f8f6b;--c5:#c9921b;--c6:#c23a8a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){
+  --bg:#14151a;--card:#1d1f27;--ink:#ececf1;--mute:#9a9aa8;--line:#2b2d38;--line2:#43465a;
+  --acc:#8aa2ff;--acc-soft:#252c4f;--ok:#6fd28a;--ok-soft:#1c3427;--bad:#ff8585;--bad-soft:#40222a;
+  --warn:#f0b351;--warn-soft:#3d3018;--code:#171921;--onacc:#10131f;
+  --c1:#8aa2ff;--c2:#b58aff;--c3:#ff8f73;--c4:#4fd1a5;--c5:#f0c25a;--c6:#f08ac4;
+}}
+:root[data-theme="dark"]{
+  --bg:#14151a;--card:#1d1f27;--ink:#ececf1;--mute:#9a9aa8;--line:#2b2d38;--line2:#43465a;
+  --acc:#8aa2ff;--acc-soft:#252c4f;--ok:#6fd28a;--ok-soft:#1c3427;--bad:#ff8585;--bad-soft:#40222a;
+  --warn:#f0b351;--warn-soft:#3d3018;--code:#171921;--onacc:#10131f;
+  --c1:#8aa2ff;--c2:#b58aff;--c3:#ff8f73;--c4:#4fd1a5;--c5:#f0c25a;--c6:#f08ac4;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+code,pre,.mono{font-family:var(--mono)}
+code{background:var(--code);padding:.1em .35em;border-radius:5px;font-size:.88em}
+pre{background:var(--code);padding:12px 14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.5;margin:8px 0}
+h1,h2,h3{line-height:1.2;margin:0}
+h2{font-size:1.6rem;letter-spacing:-.01em}
+h3{font-size:1.08rem;margin-bottom:6px}
+p{margin:.5em 0}
+.mute{color:var(--mute)}
+button{font:inherit;color:inherit}
+
+/* layout */
+nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px;
+  display:flex;gap:6px;overflow-x:auto;align-items:center;scrollbar-width:thin}
+nav .brand{font-weight:700;white-space:nowrap;margin-right:8px}
+nav button{border:1px solid transparent;background:none;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;font-size:.92rem}
+nav button:hover{background:var(--acc-soft)}
+nav button.on{background:var(--acc);color:var(--onacc)}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 80px}
+section{display:none}
+section.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lead{color:var(--mute);margin:6px 0 18px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.card>h3:first-child{margin-top:0}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.row>*{flex:1 1 300px;min-width:0}
+.tip{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:.95rem}
+.tip b:first-child{color:var(--warn)}
+.plain{border:2px solid var(--ok);background:var(--ok-soft);padding:12px 16px;border-radius:14px;margin:14px 0;font-size:1rem}
+.plain>b:first-child{display:block;color:var(--ok);font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;margin-bottom:3px}
+.plain.big{font-size:1.06rem}
+
+/* controls */
+.btn{border:1px solid var(--line2);background:var(--card);padding:6px 13px;border-radius:9px;cursor:pointer;font-size:.9rem}
+.btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn.pri:hover:not(:disabled){color:var(--onacc);filter:brightness(1.1)}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+input[type=text],select,input[type=number]{font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;min-width:0}
+input[type=text]{flex:1 1 220px}
+input[type=number]{width:70px}
+label{font-size:.9rem}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:6px 12px;cursor:pointer;font-size:.9rem}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--acc);color:var(--onacc)}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-family:var(--mono);font-size:.82rem;margin:2px 2px 2px 0;border:1px solid transparent}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.hole{background:var(--warn-soft);color:var(--warn);border:1px dashed var(--warn);animation:pulse 1.4s infinite}
+.chip.fill{background:var(--ok-soft);color:var(--ok)}
+.chip.pop{animation:pop .6s}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.err{color:var(--bad);font-family:var(--mono);font-size:.9rem}
+
+/* pipeline */
+.pipe{display:flex;gap:6px;flex-wrap:wrap}
+.stage{flex:1 1 120px;border:2px solid var(--line2);background:var(--card);border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;position:relative;transition:.2s}
+.stage:hover{transform:translateY(-2px)}
+.stage b{display:block;font-size:.92rem}
+.stage small{color:var(--mute);font-size:.75rem}
+.stage.on{color:#fff;border-color:transparent;transform:translateY(-3px) scale(1.04);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.stage.on small{color:#ffffffcc}
+.stage::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--mute);z-index:1;font-size:.9rem}
+.stage:last-child::after{display:none}
+@media (max-width:640px){.stage::after{display:none}}
+.track{height:8px;background:var(--line);border-radius:99px;margin:14px 0 4px;position:relative}
+.track i{position:absolute;left:0;top:0;height:100%;border-radius:99px;background:var(--acc);transition:width .9s ease}
+.track b{position:absolute;top:-9px;width:26px;height:26px;border-radius:7px;background:var(--acc);margin-left:-13px;transition:left .9s ease;display:grid;place-items:center;font-size:.85rem;color:var(--onacc)}
+
+/* tables */
+table{border-collapse:collapse;font-size:.88rem;width:100%}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+th{background:var(--code);font-weight:600}
+.tbl{overflow-x:auto}
+.ptab td,.ptab th{text-align:center;font-family:var(--mono);font-size:.82rem;padding:4px 7px}
+.ptab td.hl{background:var(--acc);color:var(--onacc);font-weight:700}
+.ptab td.empty{color:var(--line2)}
+
+/* stacks / steppers */
+.stk{display:flex;gap:3px;flex-wrap:wrap;align-items:center;min-height:34px}
+.cell{border:1px solid var(--line2);border-radius:7px;padding:2px 8px;font-family:var(--mono);font-size:.88rem;background:var(--card)}
+.cell.st{background:var(--acc-soft);color:var(--acc);border-color:transparent}
+.cell.nt{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.cell.pop{animation:pop .5s}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:10px 0 3px}
+.act{margin-top:10px;padding:10px 13px;border-radius:10px;background:var(--code);font-size:.94rem;min-height:3em}
+.act.bad{background:var(--bad-soft);color:var(--bad)}
+.act.good{background:var(--ok-soft);color:var(--ok)}
+
+/* svg */
+svg{max-width:100%;height:auto;display:block}
+.svgwrap{overflow-x:auto;padding:4px 0}
+.forest{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.forest>div{border:1px dashed var(--line2);border-radius:10px;padding:4px 8px}
+svg text{font-family:var(--mono);fill:var(--ink);font-size:13px;text-anchor:middle;dominant-baseline:central}
+svg .ann{fill:var(--acc);font-size:11.5px;font-weight:600}
+svg .ann.newann{animation:pop .7s;transform-box:fill-box;transform-origin:center}
+svg .edge{stroke:var(--line2);stroke-width:1.6;fill:none}
+svg .nd rect,svg .nd circle{fill:var(--card);stroke:var(--line2);stroke-width:1.6;transition:.3s}
+svg .nd.term rect{fill:var(--acc-soft);stroke:transparent}
+svg .nd.pend rect{fill:var(--warn-soft);stroke:var(--warn);stroke-dasharray:4 3}
+svg .nd.cur rect,svg .nd.cur circle{stroke:var(--acc);stroke-width:3}
+svg .nd.dim{opacity:.3}
+svg .nd.shared rect{stroke:var(--warn);stroke-width:2.6}
+svg .nd.coerce rect{fill:var(--warn-soft);stroke:var(--warn)}
+svg .nd.dead rect,svg .nd.dead circle{fill:var(--bad-soft);stroke:var(--bad);stroke-dasharray:4 3}
+svg .nd.mark rect,svg .nd.mark circle{fill:var(--ok-soft);stroke:var(--ok);stroke-width:2.4}
+svg .small{font-size:11px;fill:var(--mute)}
+
+/* code listing */
+.lst{font-family:var(--mono);font-size:.88rem;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lst .ln{display:flex;gap:10px;padding:3px 10px;border-bottom:1px solid var(--line);align-items:center;min-height:28px}
+.lst .ln:last-child{border-bottom:0}
+.lst .ln .n{color:var(--mute);width:3.2em;flex:none}
+.lst .ln.hl{background:var(--acc-soft)}
+.lst .ln.fixed{height:32px;min-height:32px;padding-top:0;padding-bottom:0}
+.lst .ln.enter{animation:slide .45s}
+.lst .ln .role{margin-left:auto;font-size:.72rem;padding:1px 8px;border-radius:999px;color:#fff;font-family:var(--sans)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-family:var(--mono);font-size:.86rem}
+.kv b{color:var(--mute);font-weight:500}
+@keyframes slide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* mem layout + animated memory */
+.mem{display:flex;flex-direction:column;gap:3px;max-width:380px}
+.mem button{border:2px solid transparent;border-radius:10px;padding:11px 14px;text-align:left;cursor:pointer;background:var(--code);transition:.12s}
+.mem button:hover{border-color:var(--line2)}
+.mem button.on{border-color:var(--acc)}
+.mem small{display:block;color:var(--mute)}
+.mem .gap{background:repeating-linear-gradient(45deg,var(--code),var(--code) 8px,var(--line) 8px,var(--line) 10px);text-align:center}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:620px){.mgrid{grid-template-columns:1fr}}
+.mcol{border:2px solid var(--line);border-radius:12px;padding:8px;min-height:190px;background:var(--code);display:flex;flex-direction:column}
+.mcol h4{margin:0 0 6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.mcol.stack .in{display:flex;flex-direction:column-reverse;gap:6px;flex:1;justify-content:flex-start}
+.mcol .in{display:flex;flex-direction:column;gap:6px}
+.bx{border:2px solid var(--line2);background:var(--card);border-radius:9px;padding:6px 9px;font-family:var(--mono);font-size:.84rem;animation:pop .5s}
+.bx b{display:block;font-size:.72rem;color:var(--mute);font-weight:600}
+.bx.fr{border-color:var(--c1)}
+.bx.hp{border-color:var(--c4)}
+.bx.orph{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.bx.fx{border-color:var(--c5)}
+.bx.gone{opacity:.35;border-style:dashed;text-decoration:line-through}
+
+/* frame stack */
+.frames .fr{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:.88rem;padding:4px 10px;border-left:6px solid;margin:2px 0;border-radius:4px;background:var(--code);animation:slide .35s}
+.frames .fr .ad{width:3.2em;color:var(--mute)}
+.frames .fr .ptr{margin-left:auto;font-weight:700;color:var(--acc)}
+
+/* scanner */
+.scan{display:flex;flex-wrap:wrap;font-family:var(--mono);font-size:1.5rem;gap:2px;margin:8px 0}
+.scan span{min-width:1.1em;text-align:center;padding:2px 3px;border-radius:5px;transition:.25s;border-bottom:4px solid transparent}
+.scan span.id{background:var(--acc-soft);border-color:var(--c1)}
+.scan span.num{background:var(--ok-soft);border-color:var(--c4)}
+.scan span.op{background:var(--warn-soft);border-color:var(--c5)}
+.scan span.err{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.scan span.look{background:var(--code);border-color:var(--ink);transform:translateY(-4px) scale(1.12)}
+.scan span.ahead{opacity:.45}
+.tk{display:inline-flex;flex-direction:column;align-items:center;margin:3px 4px 3px 0;animation:pop .5s}
+.tk i{font-style:normal;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.tk b{font-family:var(--mono);padding:2px 10px;border-radius:8px;font-weight:600}
+.tk.id b{background:var(--acc-soft);color:var(--acc)}
+.tk.num b{background:var(--ok-soft);color:var(--ok)}
+.tk.op b{background:var(--warn-soft);color:var(--warn)}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.q .opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.q .opts button{border:1px solid var(--line2);background:var(--card);padding:5px 13px;border-radius:9px;cursor:pointer}
+.q .opts button:hover:not(:disabled){border-color:var(--acc)}
+.q .opts button.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.q .opts button.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.q .why{margin-top:8px;font-size:.9rem;color:var(--mute)}
+.score{font-weight:600}
+details.rv{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--card)}
+details.rv summary{cursor:pointer;font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--acc)}
+.chk.done span{text-decoration:line-through;color:var(--mute)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.steps{counter-reset:s;list-style:none;padding:0;margin:6px 0}
+.steps li{counter-increment:s;padding:6px 0 6px 36px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:.8rem;font-weight:700;display:grid;place-items:center}
+.ladder{display:flex;gap:0;align-items:stretch;flex-wrap:wrap;margin:10px 0}
+.ladder div{flex:1 1 90px;padding:12px 8px;text-align:center;color:#fff;font-weight:700;font-size:.9rem}
+.ladder div small{display:block;font-weight:400;opacity:.9}
+.theme{border:1px solid var(--line2);background:var(--card);border-radius:9px;padding:5px 10px;cursor:pointer;font-size:.85rem;margin-left:auto}
+.ana{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+.ana>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.ana>div b{display:block;margin-bottom:2px}
+.ana .em{font-size:1.5rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@keyframes draw{to{stroke-dashoffset:0}}
+svg path.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s forwards}
+.arrows{position:relative}
+.arrows>svg{position:absolute;right:0;top:1px}
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pcard{border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);cursor:pointer;text-align:left;transition:.15s}
+.pcard:hover{border-color:var(--acc);transform:translateY(-3px)}
+.pcard h3{margin:0 0 4px}
+.pcard .go{color:var(--acc);font-size:.85rem;margin-top:6px;display:block}
+
+/* ===== extras v2 ===== */
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0;overflow:hidden}
+.ex>summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;gap:10px;align-items:center;list-style:none}
+.ex>summary::-webkit-details-marker{display:none}
+.ex>summary::before{content:"▸";color:var(--acc);transition:transform .2s}
+.ex[open]>summary::before{transform:rotate(90deg)}
+.ex>summary .pts{margin-left:auto;font-weight:500;color:var(--mute);font-size:.82rem}
+.ex .exb{padding:0 16px 16px}
+.ex .stmt{border-left:4px solid var(--acc);padding:4px 12px;margin:8px 0}
+.hintbox{margin:8px 0;padding:9px 13px;border-radius:10px;background:var(--warn-soft);color:var(--ink);border:1px dashed var(--warn)}
+.hintbox b{color:var(--warn)}
+.solbox{margin:10px 0;padding:12px 14px;border-radius:10px;background:var(--ok-soft);border:1px solid var(--ok)}
+.solbox h4{margin:0 0 6px;color:var(--ok)}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.gt{border-collapse:collapse;font-family:var(--mono);font-size:.86rem}
+.gt th,.gt td{border:1px solid var(--line2);padding:4px 9px;text-align:center;vertical-align:top}
+.gt th{background:var(--code);font-weight:600}
+.gt td.l,.gt th.l{text-align:left}
+.gt td.conf{background:var(--bad-soft);color:var(--bad);font-weight:700}
+.gt td.cur,.gt tr.cur td{outline:2px solid var(--acc);outline-offset:-2px}
+.gt td.empty{color:var(--line2)}
+.gt td.s{color:var(--acc)}.gt td.r{color:var(--warn)}.gt td.acc{color:var(--ok);font-weight:700}
+.gl{font-family:var(--mono);font-size:.9rem;line-height:1.6}
+.gl .ru{display:flex;gap:8px}.gl .ru i{color:var(--mute);font-style:normal;width:2.2em;text-align:right;flex:none}
+.gl .ru.cur{background:var(--acc-soft);border-radius:6px}
+textarea.gin{width:100%;min-height:110px;font:inherit;font-family:var(--mono);font-size:.9rem;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;box-sizing:border-box;resize:vertical}
+svg .stb rect{fill:var(--card);stroke:var(--line2);stroke-width:1.6;transition:.3s}
+svg .stb.cur rect{stroke:var(--acc);stroke-width:3}
+svg .stb.pend rect{stroke:var(--warn);stroke-dasharray:4 3}
+svg .stb.new rect{animation:pop .6s}
+svg .stb text{font-family:var(--mono);font-size:11.5px;fill:var(--ink);text-anchor:start;dominant-baseline:auto}
+svg .stb text.hd{font-weight:700;fill:var(--acc);font-size:12px}
+svg .stb text.add{fill:var(--mute)}
+svg .stb text.red{fill:var(--warn);font-weight:700}
+svg path.ge{fill:none;stroke:var(--mute);stroke-width:1.4;opacity:.4}
+svg path.ge.cur{stroke:var(--acc);stroke-width:2.6;opacity:1}
+svg text.gl2{font-family:var(--mono);font-size:12px;fill:var(--ink);text-anchor:middle;font-weight:600}
+svg text.gl2 .bg{paint-order:stroke;stroke:var(--card);stroke-width:4px}
+svg .ds circle{fill:var(--card);stroke:var(--line2);stroke-width:1.8;transition:.25s}
+svg .ds.fin .ring{fill:none}
+svg .ds.on circle{stroke:var(--acc);stroke-width:3.2;fill:var(--acc-soft)}
+svg .ds.bad circle{stroke:var(--bad);fill:var(--bad-soft)}
+svg .ds.ok circle{stroke:var(--ok);fill:var(--ok-soft)}
+svg .ds text{font-family:var(--mono);font-size:13px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg path.de{fill:none;stroke:var(--mute);stroke-width:1.8}
+svg path.de.on{stroke:var(--acc);stroke-width:3}
+svg text.dl{font-family:var(--mono);font-size:12px;fill:var(--mute);text-anchor:middle}
+.opstack{display:flex;flex-direction:column-reverse;gap:4px;min-height:140px;justify-content:flex-start;border:2px solid var(--line2);border-top:0;border-radius:0 0 10px 10px;padding:6px;min-width:90px}
+.opstack div{background:var(--acc-soft);color:var(--acc);font-family:var(--mono);text-align:center;border-radius:6px;padding:3px 8px;animation:slide .35s}
+.locals{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.locals div{border:1px solid var(--line2);border-radius:8px;padding:3px 6px;font-family:var(--mono);font-size:.84rem;text-align:center}
+.locals div small{display:block;color:var(--mute);font-size:.7rem}
+.locals div.w{background:var(--ok-soft);border-color:var(--ok)}
+.out{font-family:var(--mono);background:#111;color:#8f8;border-radius:8px;padding:6px 10px;min-height:2em;white-space:pre-wrap}
+.lane{margin:10px 0}
+.lane .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--code)}
+.lane .bar i{display:block;height:100%;width:0;transition:width 1.4s ease-out}
+.lane .bar i.c{background:var(--warn)}.lane .bar i.i{background:var(--acc)}.lane .bar i.n{background:var(--ok)}
+.lane .nm{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:3px}
+.code{font-family:var(--mono);font-size:.88rem;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.code .cl{display:flex;gap:8px;align-items:center;padding:3px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.code .cl:last-child{border-bottom:0}
+.code .cl .n{color:var(--mute);width:1.8em;flex:none}
+.code .cl .tx{flex:1 1 200px}
+.code .cl.hl{background:var(--acc-soft)}
+.fl{border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--mute);font-size:.72rem;padding:1px 8px;cursor:pointer;font-family:var(--sans)}
+.fl.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.fl.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.fl.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fl.miss{background:var(--warn-soft);color:var(--warn);border-color:var(--warn);border-style:dashed}
+.mini{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--code);color:var(--mute);margin-right:4px}
+.vt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:stretch}
+@media(max-width:640px){.vt{grid-template-columns:1fr}}
+.vt .bx2{border:2px solid var(--line2);border-radius:12px;padding:10px;background:var(--card);transition:.3s}
+.vt .bx2.on{border-color:var(--acc);background:var(--acc-soft)}
+.vt .bx2 h4{margin:0 0 6px;font-size:.85rem;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.vt .bx2 .vr{font-family:var(--mono);padding:2px 6px;border-radius:6px}
+.vt .bx2 .vr.on{background:var(--acc);color:var(--onacc)}
+.file{display:inline-block;border:2px solid var(--line2);border-radius:10px;padding:4px 12px;font-family:var(--mono);background:var(--card)}
+.file.on{border-color:var(--acc);background:var(--acc-soft)}
+.tool{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--code);font-family:var(--mono);font-size:.85rem}
+.tool.on{background:var(--acc);color:var(--onacc)}
+.flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.flow .ar{color:var(--mute)}
+input[type=range]{accent-color:var(--acc);flex:1 1 200px}
+.vids h3{margin-bottom:2px}
+.vids ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.vids a{display:grid;grid-template-columns:1.2em 1fr;column-gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none}
+.vids a:hover,.vids a:focus-visible{border-color:var(--acc);color:var(--acc)}
+.vids a::before{content:"▶";grid-row:1/3;color:var(--bad);font-size:.8em;line-height:1.7}
+.vids .vid-t{font-weight:600}
+.vids .vid-m{color:var(--mute);font-size:.85rem}
+
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Seções"></nav>
+<main>
+<section id="inicio" data-title="Comece aqui">
+  <h2>O que é um compilador?</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Um compilador é um <b>tradutor</b>. Você escreve em uma língua que humanos entendem (<code>a = 2 * b + c</code>) e a máquina só entende números e instruções simples. O compilador traduz em <b>etapas</b>, e cada etapa pega um tipo de erro. Clique nas etapas ou aperte <b>▶ ver a viagem</b>.</div>
+  <div class="card">
+    <div class="ctrl"><button class="btn pri" id="pipeGo">▶ ver a viagem</button><span class="mute">a linha <code>a = 2 * b + c</code> atravessa o compilador</span></div>
+    <div class="track" id="track"><i></i><b>◆</b></div>
+    <div class="pipe" id="pipe"></div><div id="pipeOut" style="margin-top:14px"></div></div>
+  <div class="card"><h3>A mesma ideia com uma frase em português</h3>
+    <div class="ana">
+      <div><span class="em">🔤</span><b>Léxica</b>"<code>Xyzzy</code> comeu peixe". <i>Xyzzy</i> nem é palavra. A fase separa e reconhece as "palavras" (tokens).</div>
+      <div><span class="em">📐</span><b>Sintática</b>"Peixe o comeu gato o". São palavras reais, mas a ordem é impossível. A fase confere a gramática.</div>
+      <div><span class="em">🧠</span><b>Semântica</b>"A pedra comeu o sono". Gramática perfeita, mas não faz sentido. A fase confere tipos e declarações.</div>
+      <div><span class="em">⚙️</span><b>Execução</b>"Divida o bolo por zero pessoas". A frase é válida; o problema só aparece na hora de fazer.</div>
+    </div></div>
+  <div class="card vids"><h3>📺 Pra entender o conjunto</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=Q5lLGCOSYIk" target="_blank" rel="noopener noreferrer"><span class="vid-t">Aula 00 – Introdução, fases e estrutura de um compilador</span><span class="vid-m">Judson Santiago · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=o0HgJwttLgo" target="_blank" rel="noopener noreferrer"><span class="vid-t">Visão geral de compiladores e compilação</span><span class="vid-m">André Santanchè · PT</span></a></li>
+    </ul></div>
+</section>
+
+<section id="fases" data-title="Fases e erros">
+  <h2>Léxico: o scanner lendo letra por letra</h2>
+  <div class="plain"><b>Em português claro</b>O scanner é um leitor com uma lupa. Ele anda pelo texto e vai juntando letras em "palavras" (<b>tokens</b>): nomes (<code>id</code>), números (<code>num</code>) e símbolos (<code>op</code>). Se encontra algo que não encaixa em nenhum tipo, para e reclama: <b>erro léxico</b>. Experimente digitar <code>i = 1A</code> ou <code>x = 5 # 2</code>.</div>
+  <div class="card">
+    <div class="ctrl"><input type="text" id="scIn" value="a = 2 * b + c" aria-label="Código"><button class="btn" data-sc="i = 1A">1A</button><button class="btn" data-sc="x = 5 # 2">#</button></div>
+    <div id="scW"></div></div>
+  <div class="tip"><b>Truque para classificar erros:</b> (1) um token <i>sozinho</i> já está errado? → <b>léxico</b>. (2) a sequência dos tokens viola a gramática? → <b>sintático</b>. (3) os tipos/declarações fazem sentido? → <b>semântico</b>. (4) tudo passou? só rodando descobre → <b>execução</b>.</div>
+  <div class="card"><h3>Treino: em que fase esse erro aparece?</h3><div id="quizFases"></div></div>
+  <div class="card"><h3>Caça-erros: ache e classifique (estilo Q1/Q2)</h3>
+    <div class="plain"><b>Em português claro</b>Leia o código três vezes, com três "óculos": como <b>scanner</b> (cada pedaço é uma palavra válida?), como <b>parser</b> (a ordem está certa?), como <b>verificador de tipos</b> (faz sentido?). Por último, imagine <b>rodando</b> (algo quebra com os valores?). Marque o tipo de erro em cada linha e clique em <b>conferir</b>.</div>
+    <div class="ctrl"><div class="seg" id="huntSeg"></div></div><div id="huntW"></div></div>
+  <div class="card vids"><h3>📺 Pra entender o léxico</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=xiaVrjKC19k" target="_blank" rel="noopener noreferrer"><span class="vid-t">Compiladores: Análise Léxica</span><span class="vid-m">Marcela Leite · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=Hx4vrxeLU90" target="_blank" rel="noopener noreferrer"><span class="vid-t">Análise Léxica</span><span class="vid-m">Filipe Braida · PT</span></a></li>
+    </ul></div>
+</section>
+
+<section id="lexico" data-title="Léxico / AFD">
+  <h2>Expressões regulares e autômatos (AFD)</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Como o scanner decide se um pedaço de texto é um token? Cada token tem uma "receita" escrita como <b>expressão regular</b>. Essa receita vira um <b>mapa de estados</b> (o <b>AFD</b>): você começa no estado inicial, a cada caractere segue a seta correspondente, e no fim <b>aceita se parou num estado final</b> (círculo duplo). Se não existe seta para o caractere, ou se terminou num estado não final, <b>rejeita</b>.</div>
+  <div class="card">
+    <div class="ctrl"><div class="seg" id="dfaSeg"></div><span>regex: <code id="dfaRe"></code></span></div>
+    <div class="ctrl"><input type="text" id="dfaIn" aria-label="Texto a testar"><span id="dfaEx"></span></div>
+    <div id="dfaW"></div></div>
+  <div class="row">
+    <div class="card"><h3>Como ler uma regex</h3><div class="tbl"><table>
+      <tr><td><code>[0-9]</code></td><td>um caractere entre 0 e 9</td></tr>
+      <tr><td><code>x+</code></td><td>uma ou mais vezes <code>x</code></td></tr>
+      <tr><td><code>x*</code></td><td>zero ou mais vezes</td></tr>
+      <tr><td><code>x?</code> ou <code>( x )?</code></td><td>opcional</td></tr>
+      <tr><td><code>a | b</code></td><td>a <i>ou</i> b</td></tr></table></div></div>
+    <div class="card"><h3>Receita: regex → AFD</h3><ol class="steps">
+      <li>Desenhe o caminho do <b>caso mais simples</b> que é aceito (um dígito).</li>
+      <li>Onde algo pode <b>repetir</b> (<code>+</code>, <code>*</code>), faça um <b>laço</b> no estado.</li>
+      <li>Onde algo é <b>opcional</b>, saia por dois caminhos (um termina ali mesmo).</li>
+      <li>Marque como <b>final</b> todo estado onde a regex já "está completa". Um estado onde ainda falta algo (como depois do <code>.</code>) <b>não é final</b>.</li></ol></div>
+  </div>
+  <div class="card vids"><h3>📺 Pra entender regex e AFD</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=zoEBnC9BXcU" target="_blank" rel="noopener noreferrer"><span class="vid-t">Aula 12 – Expressões Regulares, tokens, padrões e lexemas</span><span class="vid-m">Judson Santiago · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=uypUSVRzyEQ" target="_blank" rel="noopener noreferrer"><span class="vid-t">Transformando uma expressão regular em um AFN</span><span class="vid-m">Carla Quem Disse · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=PQ58OpiReqU" target="_blank" rel="noopener noreferrer"><span class="vid-t">Passo de ER a AFD, exemplo (a|l)b*</span><span class="vid-m">Tus Clases Online · ES</span></a></li>
+    </ul></div>
+</section>
+
+<section id="exe" data-title="Código → executável">
+  <h2>Do <code>prog.c</code> ao executável</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Fazer um programa rodar é uma <b>linha de montagem</b> com 4 máquinas. Cada uma pega o arquivo da anterior e entrega outro. Aperte ▶ e veja o que acontece com um programinha de 4 linhas.</div>
+  <div class="card" id="gccW"></div>
+  <div class="card"><h3>Compilar × interpretar × JIT</h3>
+    <div class="plain"><b>Em português claro</b>Imagine traduzir um livro. <b>AOT</b>: traduz o livro <i>inteiro</i> antes de começar a ler (demora no começo, depois voa). <b>Interpretador</b>: um tradutor ao lado, que traduz <i>frase por frase enquanto você lê</i>, toda vez (começa na hora, mas é sempre lento). <b>JIT</b>: começa traduzindo frase por frase e, ao notar que você relê o mesmo capítulo vezes e vezes, <i>traduz aquele capítulo de vez</i>.</div>
+    <div class="ctrl"><label>repetições do laço: <b id="aotNv"></b></label><input type="range" id="aotN" min="1" max="60" value="25"></div>
+    <div id="aotW"></div>
+    <div class="mute">Modelo ilustrativo (tempos relativos): <span class="chip warn">compilar</span> <span class="chip">interpretar</span> <span class="chip ok">rodar nativo</span>. Mexa na barra: para poucas repetições o interpretador vence; para muitas, AOT e JIT.</div>
+    <div class="tip"><b>Exemplos:</b> AOT = gcc (C). Interpretação = CPython, shell. JIT = JVM HotSpot, V8 (JavaScript). Java faz as duas coisas: compila para <i>bytecode</i> (<code>javac</code>) e a JVM interpreta/JIT-compila o bytecode.</div></div>
+</section>
+
+<section id="memoria" data-title="Memória">
+  <h2>Onde cada variável mora?</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Pense numa casa. <b>Estática</b> = os móveis fixos: ficam lá a casa toda. <b>Pilha</b> = uma pilha de pratos: cada chamada de função põe um prato novo em cima e, ao terminar, o prato sai sozinho. <b>Heap</b> = um depósito: você pede espaço quando quer e <b>tem que devolver</b> (<code>free</code>); se esquecer, o espaço fica ocupado para sempre (vazamento).<br>
+    A pergunta que resolve tudo: <b>quem aloca e quem libera?</b></div>
+  <div class="card"><h3>Veja um programa rodando</h3>
+    <div class="ctrl"><div class="seg" id="mvSeg"></div></div>
+    <div id="mvW"></div></div>
+  <div class="card"><div class="row">
+    <div><h3>Mapa da memória (clique)</h3><div class="mem" id="mem"></div></div>
+    <div id="memInfo"></div></div></div>
+  <div class="card"><h3>Escopo ≠ tempo de vida</h3>
+    <div class="plain"><b>Em português claro</b>Escopo = <i>quem consegue enxergar</i> o nome. Tempo de vida = <i>por quanto tempo</i> a coisa existe. Uma pessoa pode estar trancada num quarto (escopo pequeno) e morar na casa para sempre (vida longa): é o <code>static</code> dentro de função.</div>
+    <div class="tbl"><table>
+      <tr><th>Declaração</th><th>Escopo</th><th>Vida</th><th>Área</th></tr>
+      <tr><td><code>int g;</code> (global)</td><td>arquivo todo</td><td>programa inteiro</td><td><span class="chip">estática</span></td></tr>
+      <tr><td><code>int x;</code> dentro de função</td><td>local</td><td>até a função retornar</td><td><span class="chip warn">pilha</span></td></tr>
+      <tr><td><code>static int n;</code> dentro de função</td><td>local</td><td>programa inteiro</td><td><span class="chip">estática</span></td></tr>
+      <tr><td><code>malloc(...)</code></td><td>depende do ponteiro</td><td>até o <code>free</code></td><td><span class="chip ok">heap</span></td></tr>
+    </table></div></div>
+  <div class="card"><h3>Escopo léxico × escopo dinâmico</h3>
+    <div class="plain"><b>Em português claro</b>Quando uma função usa um nome que não é dela (<code>x</code>), onde procurar? <b>Léxico</b>: no lugar onde ela foi <i>escrita</i> (olhando o texto, como a planta de um prédio). <b>Dinâmico</b>: em <i>quem a chamou</i> (olhando a pilha de chamadas, no momento da execução). C, Java, Python e quase todas usam léxico.</div>
+    <div class="ctrl"><div class="seg" id="escSeg"></div></div><div id="escW"></div></div>
+  <div class="card"><h3>Treino: onde mora?</h3><div id="quizMem"></div></div>
+  <div class="card vids"><h3>📺 Pra entender memória e escopo</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=Qezouqaoxlo" target="_blank" rel="noopener noreferrer"><span class="vid-t">Memórias Static, Stack e Heap (exemplos em Rust)</span><span class="vid-m">Bruno Cesar Rocha · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=U3Hlwf0xSNo" target="_blank" rel="noopener noreferrer"><span class="vid-t">Memory: stack, heap, scope, and lifetime</span><span class="vid-m">Coding Affliction · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="java" data-title="Java: valor e vínculo">
+  <h2>Java: passagem por valor e vínculo</h2>
+  <div class="card"><h3>Java sempre passa por valor</h3>
+    <div class="plain"><b>Em português claro</b>Imagine que <code>joao</code> é um <b>cartão com o endereço de uma casa</b>. Ao chamar o método, Java entrega uma <b>fotocópia</b> do cartão. Com a cópia você pode ir à casa e mexer nos móveis (o dono vê!). Mas se você apenas <b>rabiscar a cópia</b> para outro endereço, o cartão original continua igual.</div>
+    <div class="ctrl"><div class="seg" id="jvSeg"></div></div>
+    <div id="jv"></div></div>
+  <div class="card"><h3>Vínculo estático × dinâmico</h3>
+    <div class="plain"><b>Em português claro</b>A pergunta é: <b>quem decide qual método chamar</b>? Se o <i>compilador</i> decide olhando o tipo escrito no código → <b>estático</b>. Se só dá para saber <i>rodando</i>, olhando o objeto de verdade → <b>dinâmico</b> (via <i>vtable</i>, uma tabela de métodos de cada classe).</div>
+    <div id="vtW"></div>
+    <div id="quizVin" style="margin-top:14px"></div></div>
+  <div class="card vids"><h3>📺 Pra entender passagem por valor</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=SEdXsA-6_7M" target="_blank" rel="noopener noreferrer"><span class="vid-t">Java – Métodos – Passagem de parâmetros</span><span class="vid-m">Bruno Ferreira · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=-5NC5_sI-vQ" target="_blank" rel="noopener noreferrer"><span class="vid-t">Java is ALWAYS Pass By Value. Here&#x27;s Why</span><span class="vid-m">Coding with John · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="parsing" data-title="Parsing LL / LR">
+  <h2>Análise sintática, passo a passo</h2>
+  <div class="plain big"><b>Em português claro</b>
+    O parser confere se a "frase" segue a gramática, <b>montando uma árvore</b>. Há dois jeitos:<br>
+    <b>LR (bottom-up)</b> = montar um quebra-cabeça: vai <i>empilhando peças</i> (shift) e, quando um grupo de peças forma uma regra, <i>junta</i> (reduce) numa peça maior, até sobrar uma só.<br>
+    <b>LL (top-down)</b> = ter a foto da caixa e ir <i>dividindo</i> em pedaços (expandir) até chegar nas peças pequenas.<br>
+    Digite uma entrada e aperte ▶. A <b>árvore cresce ao vivo</b> embaixo; a célula da tabela usada fica destacada.</div>
+  <div class="card">
+    <div class="ctrl"><div class="seg" id="pSeg"></div>
+      <input type="text" id="pIn" value="id + id * id" aria-label="Entrada">
+      <button class="btn" id="pEx1">(id+id)*id</button><button class="btn" id="pEx2">id + * id (erro)</button></div>
+    <div id="pStep"></div>
+    <div class="row" style="margin-top:14px">
+      <div><div id="pGram"></div></div>
+      <div style="flex:2 1 420px"><div id="pTab"></div></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Receita: tabela LR(0) / SLR(1)</h3><ol class="steps">
+      <li><b>Aumente</b> a gramática: <code>S' → S</code>.</li>
+      <li><b>Estado 0</b> = fecho de <code>S' → .S</code> (ponto antes de não terminal ⇒ adicione as produções dele).</li>
+      <li>Para cada símbolo X após um ponto: <b>goto(I, X)</b> (avance o ponto e feche). Reuse estados iguais.</li>
+      <li>goto em terminal ⇒ <code>shift</code>; em não terminal ⇒ coluna <i>goto</i>; <code>S'→S.</code> ⇒ <code>acc</code> em <code>$</code>.</li>
+      <li>Item completo <code>A→α.</code> ⇒ <code>reduce</code>: em <b>LR(0)</b> em todas as colunas; em <b>SLR(1)</b> só em <b>FOLLOW(A)</b>.</li>
+      <li>Duas ações na mesma célula ⇒ <b>conflito</b>.</li></ol></div>
+    <div class="card"><h3>Receita: tabela LL(1)</h3><ol class="steps">
+      <li>Elimine recursão à esquerda: <code>A→Aα|β</code> vira <code>A→βA'</code>, <code>A'→αA'|ε</code>.</li>
+      <li><b>Fatore</b> prefixos comuns.</li>
+      <li>Calcule <b>FIRST</b> e <b>FOLLOW</b>.</li>
+      <li>Para <code>A→α</code>: coloque nas colunas de FIRST(α); se α deriva ε, também em FOLLOW(A).</li>
+      <li>Uma produção por célula, senão <b>não é LL(1)</b>.</li></ol>
+      <div class="tbl"><table><tr><th></th><th>FIRST</th><th>FOLLOW</th></tr>
+        <tr><td>E, T, F</td><td class="mono">{ ( , id }</td><td class="mono">E:{ ) $ } · T:{+ ) $} · F:{* + ) $}</td></tr>
+        <tr><td>E'</td><td class="mono">{ + , ε }</td><td class="mono">{ ) $ }</td></tr>
+        <tr><td>T'</td><td class="mono">{ * , ε }</td><td class="mono">{ + ) $ }</td></tr></table></div></div>
+  </div>
+  <div class="card"><h3>Gramática ambígua e como consertar (Q9)</h3>
+    <div class="plain"><b>Em português claro</b>Uma gramática é <b>ambígua</b> quando a mesma frase pode ser desenhada de <i>duas formas</i> (duas árvores). É como "<i>vi o homem com o telescópio</i>": quem tem o telescópio? Em compiladores a árvore decide <b>quem calcula primeiro</b>, então a ambiguidade tem que sumir.</div>
+    <div class="ctrl"><div class="seg" id="ambSeg"></div></div><div id="ambW"></div></div>
+  <div class="card"><h3>Pós-fixa com pilha (Q16, Q17, Q24)</h3>
+    <div class="plain"><b>Em português claro</b>Pós-fixa = escrever o <b>operador depois</b> dos operandos (<code>a b +</code>), assim não precisa de parênteses. Para calcular, use uma <b>pilha</b>: números entram; ao ver um operador, ele <i>tira os dois de cima</i>, faz a conta e <i>devolve o resultado</i>. Numa tradução dirigida pela sintaxe em LR, imprimir o operador a cada <i>redução</i> produz exatamente esta ordem.</div>
+    <div class="ctrl"><input type="text" id="pfIn" value="(a + b) * c" aria-label="Expressão"><input type="text" id="pfVal" value="a=2, b=3, c=4" aria-label="Valores" style="flex:0 1 200px"></div>
+    <div id="pfW"></div></div>
+  <div class="card"><h3>Escada de poder</h3>
+    <div class="ladder"><div style="background:var(--c4)">LR(0)<small>reduz sempre</small></div><div style="background:var(--c1)">SLR(1)<small>só em FOLLOW</small></div><div style="background:var(--c2)">LALR(1)<small>lookahead por estado fundido</small></div><div style="background:var(--c3)">LR(1)<small>lookahead exato</small></div></div>
+    <p class="mute">Cada degrau é mais poderoso. A diferença está só em <b>quando permitir uma redução</b>.</p>
+    <div class="tip"><b>Por que <code>L → L , T id</code> impede LL(1)?</b> Recursão à esquerda gera laço infinito no top-down (para expandir <code>L</code> ele expande <code>L</code> de novo, sem consumir nada).</div></div>
+  <div class="card vids"><h3>📺 Pra entender LL e LR</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=8evMAwPF_vc" target="_blank" rel="noopener noreferrer"><span class="vid-t">Aula 22 – Analisador Preditivo (LL, tabela de reconhecimento)</span><span class="vid-m">Judson Santiago · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=-pSmBi5psLA" target="_blank" rel="noopener noreferrer"><span class="vid-t">Tabelas First e Follow de uma gramática LL(1)</span><span class="vid-m">Samuel Santos · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=MpYeGrm-vDQ" target="_blank" rel="noopener noreferrer"><span class="vid-t">Compiladores 13 – Algoritmo de análise SLR(1), com exercício</span><span class="vid-m">Aulas de Computação · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=YjEck_rmrQs" target="_blank" rel="noopener noreferrer"><span class="vid-t">Creating SLR(1) and LR(0) Parsing Tables with Conflict Resolution</span><span class="vid-m">Advanced Maths · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="lab" data-title="Laboratório de gramáticas">
+  <h2>Laboratório: ponha a SUA gramática e confira a resposta</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Aqui você faz o que a prova pede (calcular FIRST/FOLLOW, montar o autômato, preencher a tabela) <b>sem sofrer</b>: escolha um exemplo ou escreva a sua gramática, e o laboratório mostra cada resultado <b>com a explicação do caminho</b>. Resolva no papel e use isto para <b>conferir</b>. Formato: uma produção por linha, <code>A -&gt; a B | c</code>, símbolos separados por espaço, <code>eps</code> para vazio. A primeira linha é o símbolo inicial.</div>
+  <div class="card">
+    <div class="ctrl"><select id="labPre" aria-label="Exemplos"></select><span id="labVerdict"></span></div>
+    <textarea class="gin" id="labG" spellcheck="false" aria-label="Gramática"></textarea>
+    <div class="err" id="labErr"></div>
+    <input type="text" id="labIn" style="display:none">
+    <div class="ctrl"><div class="seg tabs2" id="labSeg"></div></div>
+    <div id="labView"></div></div>
+</section>
+
+<section id="jvm" data-title="JVM / Jasmin">
+  <h2>Assembly da JVM: gerador e simulador</h2>
+  <div class="plain big"><b>Em português claro</b>A JVM não tem "variáveis temporárias": ela usa uma <b>pilha de bandeja</b>. Para somar, você <b>põe os dois números na bandeja</b>, manda <code>iadd</code>, e ele tira os dois e devolve a soma. Por isso a conta vira <b>pós-fixa</b>: primeiro os operandos, depois o operador. Escreva um trecho de Java, o gerador produz o Jasmin <b>e mostra a profundidade da pilha</b> a cada linha (é o que define o <code>.limit stack</code>).</div>
+  <div class="card">
+    <div class="ctrl"><select id="jvPre" aria-label="Exemplos"></select></div>
+    <textarea class="gin" id="jvSrc" spellcheck="false" aria-label="Programa" style="min-height:70px"></textarea>
+    <div class="ctrl"><label>slots (em ordem, depois de <code>args</code>=0): <input type="text" id="jvSlots" style="flex:0 1 160px"></label>
+      <label>valores iniciais: <input type="text" id="jvVals" style="flex:0 1 200px"></label></div>
+    <div class="mute">Aceita: atribuição, <code>println(...)</code>, <code>if</code>/<code>else</code>, <code>while</code>, <code>{ }</code>, e condições com <code>&amp;&amp; || !</code>.</div>
+    <div id="jvW"></div></div>
+  <div class="card"><h3>Receita (Q13)</h3><ol class="steps">
+    <li><b>Numere os slots:</b> <code>args</code>=0, <code>a</code>=1, <code>b</code>=2, <code>c</code>=3… (<code>iload_1</code> até <code>_3</code> têm forma curta; a partir de 4 escreva <code>iload 4</code>).</li>
+    <li><b>Expressões viram pós-fixa:</b> empilhe operandos, depois aplique o operador. Resultado final fica no topo.</li>
+    <li><b><code>if</code>:</b> gere o teste <b>invertido</b> e pule para o fim se for falso (<code>ifle</code>, <code>if_icmpge</code>…). Com <code>else</code>, termine o <code>then</code> com <code>goto</code> que pula o else.</li>
+    <li><b><code>&amp;&amp;</code>:</b> curto-circuito, um desvio por condição, ambos para o mesmo rótulo de "falso". <b><code>||</code>:</b> se a 1ª é verdadeira, pula direto para o <code>then</code>.</li>
+    <li><code>println</code> exige: <code>getstatic System.out</code>, <b>depois</b> o argumento, depois <code>invokevirtual</code>.</li>
+    <li><b><code>.limit stack</code></b> = maior profundidade da pilha. <b><code>.limit locals</code></b> = nº de slots (inclui <code>args</code>).</li></ol></div>
+  <div class="card"><h3>Autoteste da P1</h3><p class="mute">Pense na resposta antes de abrir.</p><div id="auto"></div></div>
+  <div class="card vids"><h3>📺 Pra entender JVM e Jasmin</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=g1Tj84JlHEI" target="_blank" rel="noopener noreferrer"><span class="vid-t">COMP3131 Week 10: Code generation (Java → Jasmin à mão)</span><span class="vid-m">Applied Modern C++ · EN</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=rPyqB1l4gko" target="_blank" rel="noopener noreferrer"><span class="vid-t">JVM Bytecode for Dummies (and the Rest of Us Too)</span><span class="vid-m">Oracle Learning · EN</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=2-iCwCrvbQk" target="_blank" rel="noopener noreferrer"><span class="vid-t">22. JVM Bytecode Instructions</span><span class="vid-m">Norswap · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="pratica" data-title="Pratique (estilo prova)">
+  <h2>Questões estilo prova, com ajuda em degraus</h2>
+  <div class="plain big"><b>Em português claro</b>Estas são as 12 questões do simulado da P1. Para cada uma: <b>tente no papel</b>; se travar, abra uma <b>dica</b> (cada uma ajuda um pouco mais); depois use o botão da <b>ferramenta</b> para ver o problema animado e <b>conferir</b>; por último, a <b>solução</b>. Fazer assim ensina mais do que ler o gabarito direto.</div>
+  <div id="exP1"></div>
+</section>
+
+</main>
+<script>
+'use strict';
+/* append/replaceChildren aceitam arrays (achata) */
+['append','replaceChildren'].forEach(m=>{const o=Element.prototype[m];Element.prototype[m]=function(...a){return o.apply(this,a.flat(Infinity).filter(x=>x!=null&&x!==false));};});
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+function mk(ns,tag,props,kids){
+  const el=ns?document.createElementNS(ns,tag):document.createElement(tag);
+  for(const k in props||{}){const v=props[k];
+    if(v==null||v===false)continue;
+    if(k==='class')el.setAttribute('class',v);
+    else if(k.startsWith('on'))el.addEventListener(k.slice(2),v);
+    else if(k==='html')el.innerHTML=v;
+    else el.setAttribute(k,v===true?'':v);}
+  kids.flat(Infinity).forEach(c=>{if(c!=null&&c!==false)el.append(c.nodeType?c:document.createTextNode(c));});
+  return el;}
+const h=(t,p,...k)=>mk(null,t,p,k);
+const SVGNS='http://www.w3.org/2000/svg';
+const s=(t,p,...k)=>mk(SVGNS,t,p,k);
+function seg(el,opts,initial,cb){
+  el.replaceChildren();
+  const btns=opts.map(([v,l])=>h('button',{onclick:()=>pick(v)},l));
+  btns.forEach(b=>el.append(b));
+  function pick(v){opts.forEach(([x],i)=>btns[i].classList.toggle('on',x===v));cb(v);}
+  pick(initial);
+  return pick;}
+/* stepper: render(step, i, steps) -> Node. set(steps, 'end'|0) */
+function stepper(render,opts={}){
+  let steps=[],i=0,timer=null;
+  const view=h('div'),info=h('span',{class:'mute'});
+  const bRst=h('button',{class:'btn',onclick:()=>{stop();go(0)},title:'voltar ao início'},'⏮'),
+        bPrev=h('button',{class:'btn',onclick:()=>{stop();go(i-1)},title:'passo anterior'},'◀'),
+        bNext=h('button',{class:'btn pri',onclick:()=>{stop();go(i+1)},title:'próximo passo'},'▶ próximo passo'),
+        bEnd=h('button',{class:'btn',onclick:()=>{stop();go(steps.length-1)},title:'ir ao fim'},'⏭'),
+        bPlay=h('button',{class:'btn',onclick:()=>timer?stop():play()},'⏵ animar');
+  const ctrl=h('div',{class:'ctrl'},bRst,bPrev,bNext,bEnd,bPlay,info);
+  function stop(){if(timer){clearInterval(timer);timer=null;bPlay.textContent='⏵ animar';}}
+  function play(){if(i>=steps.length-1)i=0;bPlay.textContent='⏸ pausar';draw();timer=setInterval(()=>{if(i>=steps.length-1)stop();else go(i+1);},opts.ms||1100);}
+  function go(n){i=Math.max(0,Math.min(steps.length-1,n));draw();}
+  function draw(){
+    if(!steps.length){view.replaceChildren();info.textContent='';[bRst,bPrev,bNext,bEnd,bPlay].forEach(b=>b.disabled=true);return;}
+    view.replaceChildren(render(steps[i],i,steps));
+    info.textContent=`passo ${i+1} de ${steps.length}`;
+    bPlay.disabled=false;bRst.disabled=bPrev.disabled=i===0;bNext.disabled=bEnd.disabled=i===steps.length-1;}
+  return {el:h('div',{},ctrl,view),set(n,start){stop();steps=n;i=start==='end'?Math.max(0,n.length-1):(start||0);draw();},stop};}
+function quiz(items){
+  let right=0,done=0;
+  const score=h('div',{class:'score mute'});
+  const upd=()=>score.textContent=`Acertos: ${right} de ${done} respondidas (${items.length} no total)`;
+  upd();
+  const cards=items.map(it=>{
+    const why=h('div',{class:'why',hidden:true});
+    const bs=it.o.map((lab,i)=>h('button',{onclick:()=>{
+      if(why.dataset.d)return;why.dataset.d=1;done++;
+      const ok=i===it.a;if(ok)right++;
+      bs.forEach((b,j)=>{b.disabled=true;if(j===it.a)b.classList.add('ok');});
+      if(!ok)bs[i].classList.add('bad');
+      why.hidden=false;why.innerHTML=(ok?'✔ ':'✘ ')+it.why;upd();}},lab));
+    return h('div',{class:'q'},h('div',{html:it.q}),h('div',{class:'opts'},bs),why);});
+  return h('div',{},score,cards);}
+
+/* ---------- navegação ---------- */
+function initNav(brand,first){
+  const sections=[...document.querySelectorAll('main>section')];
+  const nav=$('#nav');
+  nav.append(h('span',{class:'brand'},brand));
+  sections.forEach(sec=>nav.append(h('button',{'data-id':sec.id,onclick:()=>show(sec.id)},sec.dataset.title)));
+  nav.append(h('button',{class:'theme',title:'Alternar tema claro/escuro',onclick:()=>{
+    const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+    r.dataset.theme=cur==='dark'?'light':'dark';}},'◐ tema'));
+  function show(id){
+    if(!sections.some(x=>x.id===id))id=first||sections[0].id;
+    sections.forEach(x=>x.classList.toggle('on',x.id===id));
+    nav.querySelectorAll('button[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+    try{history.replaceState(null,'','#'+id);}catch(e){}
+    window.scrollTo(0,0);}
+  show(location.hash.slice(1));
+  window.addEventListener('hashchange',()=>show(location.hash.slice(1)));}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+/* =====================================================
+   Expressões: parser, AST, DAG, código de 3 endereços, tipos
+   ===================================================== */
+function tokenize(src){
+  const toks=[],re=/\s*(\d+(?:\.\d+)?|[A-Za-z_]\w*|[-+*/()=])/y;let m,last=0;
+  while((m=re.exec(src))){toks.push(m[1]);last=re.lastIndex;}
+  if(src.slice(last).trim())throw new Error(`símbolo inesperado: "${src.slice(last).trim()[0]}"`);
+  return toks;}
+function parseStmt(src){
+  const t=tokenize(src);let p=0;
+  if(!t.length)throw new Error('digite uma expressão');
+  const num=x=>/^\d/.test(x||''),id=x=>/^[A-Za-z_]/.test(x||'');
+  function F(){const x=t[p];
+    if(x==='('){p++;const e=E();if(t[p]!==')')throw new Error('falta ")"');p++;return e;}
+    if(num(x)){p++;return{t:'num',v:x};}
+    if(id(x)){p++;return{t:'id',name:x};}
+    throw new Error(x?`não esperava "${x}"`:'expressão incompleta');}
+  function T(){let l=F();while(t[p]==='*'||t[p]==='/'){const op=t[p++];l={t:'bin',op,l,r:F()};}return l;}
+  function E(){let l=T();while(t[p]==='+'||t[p]==='-'){const op=t[p++];l={t:'bin',op,l,r:T()};}return l;}
+  let r;
+  if(id(t[0])&&t[1]==='='){const name=t[0];p=2;r={t:'asg',name,e:E()};}else r=E();
+  if(p<t.length)throw new Error(`sobrou "${t[p]}"`);
+  return r;}
+const key=e=>e.t==='id'?'i:'+e.name:e.t==='num'?'n:'+e.v:e.t==='bin'?`(${e.op} ${key(e.l)} ${key(e.r)})`:'a:'+Math.random();
+const post=e=>e.t==='bin'?[...post(e.l),...post(e.r),e.op]:e.t==='asg'?[...post(e.e),e.name,'=']:[e.t==='num'?e.v:e.name];
+/* devolve {code:[...], owner:[nó que gerou cada linha]} e marca _tmp/_line/_reuse nos nós */
+function genTAC(ast,dag){
+  const code=[],owner=[],memo=new Map();let n=0;
+  const clear=e=>{delete e._tmp;delete e._line;delete e._reuse;if(e.l){clear(e.l);clear(e.r);}if(e.e)clear(e.e);};
+  clear(ast);
+  const g=e=>{
+    if(e.t==='id')return e.name;if(e.t==='num')return e.v;
+    const k=key(e);
+    if(dag&&memo.has(k)){const m=memo.get(k);e._tmp=m.t;e._line=m.line;e._reuse=true;return m.t;}
+    const l=g(e.l),r=g(e.r),t='t'+(++n);
+    code.push(`${t} = ${l} ${e.op} ${r}`);owner.push(e);
+    e._tmp=t;e._line=code.length-1;memo.set(k,{t,line:code.length-1});return t;};
+  if(ast.t==='asg'){const v=g(ast.e);code.push(`${ast.name} = ${v}`);owner.push(ast);ast._line=code.length-1;}
+  else g(ast);
+  return{code,owner};}
+function toTree(e){
+  if(e.t==='id')return{label:e.name,kids:[],ast:e};
+  if(e.t==='num')return{label:e.v,kids:[],ast:e};
+  if(e.t==='bin')return{label:e.op,kids:[toTree(e.l),toTree(e.r)],ast:e};
+  return{label:e.name+' =',kids:[toTree(e.e)],ast:e};}
+function typeTree(e,env,msgs){
+  const coerce=(n,to)=>({label:to==='double'?'intToDouble':'doubleToInt',kids:[n],type:to,sub:to,cls:'coerce'});
+  if(e.t==='id'){const t=env[e.name];if(!t)msgs.push(['bad',`variável não declarada: ${e.name}`]);
+    return{label:e.name,kids:[],type:t||'?',sub:t||'?'};}
+  if(e.t==='num'){const t=e.v.includes('.')?'double':'int';return{label:e.v,kids:[],type:t,sub:t};}
+  if(e.t==='bin'){const l=typeTree(e.l,env,msgs),r=typeTree(e.r,env,msgs);let a=l,b=r,t=l.type;
+    if(l.type==='?')t=r.type;
+    else if(r.type!=='?'&&l.type!==r.type){t='double';
+      if(l.type==='int'){a=coerce(l,'double');msgs.push(['warn',`coerção: operando esquerdo de ${e.op} (int → double)`]);}
+      else{b=coerce(r,'double');msgs.push(['warn',`coerção: operando direito de ${e.op} (int → double)`]);}}
+    return{label:e.op,kids:[a,b],type:t,sub:t};}
+  const r=typeTree(e.e,env,msgs),t=env[e.name];let k=r;
+  if(!t)msgs.push(['bad',`variável não declarada: ${e.name}`]);
+  else if(r.type==='int'&&t==='double'){k=coerce(r,'double');msgs.push(['warn','coerção na atribuição (int → double)']);}
+  else if(r.type==='double'&&t==='int'){k=coerce(r,'int');msgs.push(['bad','atribuir double a int perde precisão (doubleToInt)']);}
+  return{label:e.name+' =',kids:[k],type:t||'?',sub:t||'?'};}
+function parseEnv(src){const env={};src.split(',').forEach(p=>{const m=p.trim().match(/^(\w+)\s*:\s*(int|double)$/);if(m)env[m[1]]=m[2];});return env;}
+function cloneTree(n){return{label:n.label,cls:n.cls,sub:n.sub,kids:n.kids.map(cloneTree)};}
+
+/* ---------- desenho de árvores ---------- */
+function nodeW(label){return Math.max(34,String(label).length*8.4+18);}
+function treeSVG(root,o={}){
+  let leaf=0,maxd=0,maxlen=1;const all=[];
+  (function lay(n,d){n._d=d;maxd=Math.max(maxd,d);maxlen=Math.max(maxlen,String(n.label).length);all.push(n);
+    if(!n.kids.length)n._x=leaf++;else{n.kids.forEach(k=>lay(k,d+1));n._x=(n.kids[0]._x+n.kids[n.kids.length-1]._x)/2;}})(root,0);
+  const U=Math.max(o.minU||60,maxlen*8.4+30),VH=o.vh||76,W=leaf*U+16,H=maxd*VH+64;
+  const X=n=>8+U/2+n._x*U,Y=n=>26+n._d*VH;
+  const svg=s('svg',{viewBox:`0 0 ${W} ${H}`,width:Math.min(W,o.maxW||1000),role:'img','aria-label':'árvore'});
+  all.forEach(n=>n.kids.forEach(k=>svg.append(s('line',{class:'edge',x1:X(n),y1:Y(n)+14,x2:X(k),y2:Y(k)-14}))));
+  all.forEach(n=>{const w=nodeW(n.label);
+    const cls=['nd',n.cls,o.cls&&o.cls(n)].filter(Boolean).join(' ');
+    const g=s('g',{class:cls},s('rect',{x:X(n)-w/2,y:Y(n)-14,width:w,height:28,rx:8}),s('text',{x:X(n),y:Y(n)},String(n.label)));
+    const sub=o.sub?o.sub(n):n.sub;
+    if(sub)g.append(s('text',{class:'ann'+(o.annCls&&o.annCls(n)?' '+o.annCls(n):''),x:X(n),y:Y(n)+26},sub));
+    svg.append(g);});
+  return svg;}
+function buildDag(ast){
+  const map=new Map(),nodes=[];
+  const mkn=e=>{const k=key(e);
+    if(e.t!=='asg'&&map.has(k)){const n=map.get(k);n.parents++;return n;}
+    const n={label:e.t==='bin'?e.op:e.t==='asg'?e.name+' =':(e.name||e.v),kids:[],parents:1,ast:e,lvl:0};
+    if(e.t==='bin')n.kids=[mkn(e.l),mkn(e.r)];else if(e.t==='asg')n.kids=[mkn(e.e)];
+    if(e.t!=='asg')map.set(k,n);nodes.push(n);return n;};
+  const root=mkn(ast);root.parents=0;
+  (function relax(n,l){if(l>n.lvl)n.lvl=l;n.kids.forEach(k=>relax(k,l+1));})(root,0);
+  return{root,nodes};}
+function dagSVG(ast,o={}){
+  const {root,nodes}=buildDag(ast);
+  const levels=[];const seen=new Set();
+  (function dfs(n){if(seen.has(n))return;seen.add(n);(levels[n.lvl]=levels[n.lvl]||[]).push(n);n.kids.forEach(dfs);})(root);
+  const maxc=Math.max(...levels.map(l=>l.length)),maxlen=Math.max(...nodes.map(n=>String(n.label).length));
+  const U=Math.max(70,maxlen*8.4+34),VH=74,W=Math.max(maxc,2)*U+30,H=(levels.length-1)*VH+64;
+  levels.forEach((l,li)=>l.forEach((n,i)=>{n._x=W/2+(i-(l.length-1)/2)*U;n._y=26+li*VH;}));
+  const svg=s('svg',{viewBox:`0 0 ${W} ${H}`,width:Math.min(W,900),role:'img','aria-label':'DAG'});
+  nodes.forEach(n=>n.kids.forEach(k=>{
+    const x1=n._x,y1=n._y+14,x2=k._x,y2=k._y-14;
+    if(k.lvl>n.lvl+1){const bx=Math.max(n._x,k._x)+U*0.75;svg.append(s('path',{class:'edge',d:`M${x1} ${y1} Q${bx} ${(y1+y2)/2} ${x2} ${y2}`}));}
+    else svg.append(s('line',{class:'edge',x1,y1,x2,y2}));}));
+  nodes.forEach(n=>{const w=nodeW(n.label);
+    const shown=!o.show||o.show(n);
+    const cls='nd'+(n.parents>1?' shared':'')+(o.cur&&o.cur(n)?' cur':'')+(o.dim&&o.dim(n)?' dim':'');
+    const g=s('g',{class:cls},s('rect',{x:n._x-w/2,y:n._y-14,width:w,height:28,rx:8}),s('text',{x:n._x,y:n._y},String(n.label)));
+    if(n.parents>1)g.append(s('text',{class:'ann',x:n._x,y:n._y+26,style:'fill:var(--warn)'},`${n.parents} pais`));
+    else if(n.ast._tmp&&n.ast.t==='bin'&&shown)g.append(s('text',{class:'ann'+(o.cur&&o.cur(n)?' newann':''),x:n._x,y:n._y+26},n.ast._tmp));
+    svg.append(g);});
+  return{svg,shared:nodes.filter(n=>n.parents>1).length};}
+
+/* ---------- exercícios estilo prova: enunciado → dicas em degraus → solução ---------- */
+function exercise(o){
+  const hints=(o.hints||[]).map(x=>h('div',{class:'hintbox',hidden:true,html:'<b>Dica '+(o.hints.indexOf(x)+1)+':</b> '+x}));
+  const sol=h('div',{class:'solbox',hidden:true},h('h4',{},'Solução'),h('div',{html:o.sol}));
+  let shown=0;
+  const bh=h('button',{class:'btn',onclick:()=>{if(shown<hints.length){hints[shown++].hidden=false;}
+    if(shown>=hints.length)bh.disabled=true;else bh.textContent=`💡 outra dica (${shown}/${hints.length})`;}},hints.length?`💡 dica (0/${hints.length})`:'sem dicas');
+  if(!hints.length)bh.disabled=true;
+  const bs=h('button',{class:'btn pri',onclick:()=>{sol.hidden=!sol.hidden;bs.textContent=sol.hidden?'👁 ver solução':'🙈 esconder solução';}},'👁 ver solução');
+  const tools=(o.tools||[]).map(t=>h('button',{class:'btn',onclick:t.go},t.label));
+  return h('details',{class:'ex'},h('summary',{},h('span',{html:o.title}),o.pts?h('span',{class:'pts'},o.pts+' pts'):null),
+    h('div',{class:'exb'},h('div',{class:'stmt',html:o.stmt}),
+      h('p',{class:'mute'},'Tente no papel primeiro. Só abra dica quando travar; a solução é o último recurso.'),
+      h('div',{class:'ctrl'},bh,...tools,bs),hints,sol));}
+const goSec=id=>{location.hash=id;};
+
+/* =====================================================
+   mini-linguagem: expressões, condições e comandos (usada nos geradores de código)
+   ===================================================== */
+function langTok(src){
+  const out=[],re=/\s*(\d+|[A-Za-z_]\w*|<=|>=|==|!=|&&|\|\||[-+*\/%()=<>!;{},])/y;let m,last=0;
+  while((m=re.exec(src))){out.push(m[1]);last=re.lastIndex;}
+  if(src.slice(last).trim())throw new Error(`símbolo inesperado: "${src.slice(last).trim()[0]}"`);
+  return out;}
+function langParse(src,o={}){
+  const t=langTok(src).map(x=>x==='and'?'&&':x==='or'?'||':x==='not'?'!':x);
+  let p=0;const KW=new Set(['if','else','while','println','then']);
+  const isId=x=>/^[A-Za-z_]/.test(x||'')&&!KW.has(x),isNum=x=>/^\d/.test(x||'');
+  const show=x=>x==null?'o texto acabou':`"${x}"`;
+  const eat=x=>{if(t[p]!==x)throw new Error(`esperava "${x}" mas veio ${show(t[p])}`);p++;};
+  function F(){const x=t[p];
+    if(x==='('){p++;const e=E();eat(')');return e;}
+    if(isNum(x)){p++;return{t:'num',v:x};}
+    if(isId(x)){p++;return{t:'id',name:x};}
+    throw new Error(x?`não esperava "${x}"`:'expressão incompleta');}
+  function T(){let l=F();while(t[p]==='*'||t[p]==='/'||t[p]==='%'){const op=t[p++];l={t:'bin',op,l,r:F()};}return l;}
+  function E(){let l=T();while(t[p]==='+'||t[p]==='-'){const op=t[p++];l={t:'bin',op,l,r:T()};}return l;}
+  const RELS=['<','>','<=','>=','==','!='];
+  function C(){
+    if(t[p]==='!'){p++;return{t:'not',c:C()};}
+    if(t[p]==='('){const save=p;try{p++;const b=B();eat(')');return b;}catch(e){p=save;}}
+    const l=E();const op=t[p];
+    if(!RELS.includes(op))throw new Error(`esperava um operador relacional (< > <= >= == !=) mas veio ${show(op)}`);
+    p++;return{t:'rel',op,l,r:E()};}
+  function A(){let l=C();while(t[p]==='&&'){p++;l={t:'and',l,r:C()};}return l;}
+  function O(){let l=A();while(t[p]==='||'){p++;l={t:'or',l,r:A()};}return l;}
+  function B(){
+    if(o.flat){let l=C();while(t[p]==='&&'||t[p]==='||'){const op=t[p++];l={t:op==='&&'?'and':'or',l,r:C()};}return l;}
+    return O();}
+  function S(){
+    const x=t[p];
+    if(x==='{'){p++;const list=[];while(t[p]!=='}'){if(p>=t.length)throw new Error('falta "}"');list.push(S());}p++;return{t:'block',list};}
+    if(x==='if'){p++;eat('(');const c=B();eat(')');if(t[p]==='then')p++;const a=S();let b=null;if(t[p]==='else'){p++;b=S();}return{t:'if',c,a,b};}
+    if(x==='while'){p++;eat('(');const c=B();eat(')');return{t:'while',c,body:S()};}
+    if(x==='println'){p++;eat('(');const e=E();eat(')');semi();return{t:'print',e};}
+    if(isId(x)&&t[p+1]==='='){p+=2;const e=E();semi();return{t:'asg',name:x,e};}
+    throw new Error(x?`comando inesperado: "${x}"`:'faltou um comando');}
+  function semi(){if(t[p]===';')p++;else if(p<t.length)throw new Error(`esperava ";" mas veio ${show(t[p])}`);}
+  if(o.cond){const b=B();if(p<t.length)throw new Error(`sobrou ${show(t[p])}`);return b;}
+  const list=[];while(p<t.length)list.push(S());
+  if(!list.length)throw new Error('digite um programa');
+  return{t:'block',list};}
+const PREC={'+':1,'-':1,'*':2,'/':2,'%':2};
+function exprText(e,pp=0){
+  if(e.t==='num')return e.v;if(e.t==='id')return e.name;
+  const q=PREC[e.op],s=`${exprText(e.l,q)} ${e.op} ${exprText(e.r,q+0.5)}`;return q<pp?`(${s})`:s;}
+function condText(c,top=true){
+  if(c.t==='rel')return `${exprText(c.l)} ${c.op} ${exprText(c.r)}`;
+  if(c.t==='not')return `not ${c.c.t==='rel'?'('+condText(c.c)+')':condText(c.c,false)}`;
+  const s=`${condText(c.l,false)} ${c.t} ${condText(c.r,false)}`;return top?s:`(${s})`;}
+function condVars(c,set=new Set()){
+  const ev=e=>{if(e.t==='id')set.add(e.name);else if(e.t==='bin'){ev(e.l);ev(e.r);}};
+  if(c.t==='rel'){ev(c.l);ev(c.r);}else if(c.t==='not')condVars(c.c,set);else{condVars(c.l,set);condVars(c.r,set);}
+  return set;}
+
+/* =====================================================
+   Motor de gramáticas: FIRST/FOLLOW, LR(0)/SLR(1), LL(1), transformações
+   ===================================================== */
+function parseGrammar(text){
+  const rules=[],nts=[];
+  text.split('\n').map(x=>x.trim()).filter(x=>x&&!x.startsWith('#')).forEach(line=>{
+    const m=line.match(/^(\S+)\s*(?:->|→)\s*(.*)$/);
+    if(!m)throw new Error(`linha inválida: "${line}". Use o formato  A -> a B | c  (símbolos separados por espaço; ε escreve-se eps)`);
+    if(!nts.includes(m[1]))nts.push(m[1]);
+    m[2].split('|').forEach(alt=>{
+      let r=alt.trim().split(/\s+/).filter(Boolean);
+      if(r.length===1&&['eps','ε','&','epsilon'].includes(r[0]))r=[];
+      rules.push({l:m[1],r});});});
+  if(!rules.length)throw new Error('escreva ao menos uma produção');
+  const nt=new Set(nts),T=[];
+  rules.forEach(ru=>ru.r.forEach(x=>{if(!nt.has(x)&&!T.includes(x))T.push(x);}));
+  return{rules,nts,nt,T,start:nts[0]};}
+const ruleText=(ru)=>`${ru.l} → ${ru.r.length?ru.r.join(' '):'ε'}`;
+function firstFollow(g){
+  const F={},Fo={},why={};g.nts.forEach(n=>{F[n]=new Set();Fo[n]=new Set();why[n]=[];});
+  const nullable=new Set();
+  let ch=true;
+  while(ch){ch=false;
+    g.rules.forEach(r=>{
+      if(!nullable.has(r.l)&&r.r.every(x=>nullable.has(x))){nullable.add(r.l);ch=true;}
+      for(const x of r.r){
+        const add=g.nt.has(x)?F[x]:new Set([x]);
+        add.forEach(y=>{if(!F[r.l].has(y)){F[r.l].add(y);ch=true;}});
+        if(!(g.nt.has(x)&&nullable.has(x)))break;}});}
+  const firstSeq=seq=>{const out=new Set();let nul=true;
+    for(const x of seq){const add=g.nt.has(x)?F[x]:new Set([x]);add.forEach(y=>out.add(y));
+      if(!(g.nt.has(x)&&nullable.has(x))){nul=false;break;}}
+    return{set:out,nul};};
+  const note=(n,txt)=>{if(!why[n].includes(txt))why[n].push(txt);};
+  Fo[g.start].add('$');note(g.start,'<code>$</code>: é o símbolo inicial');
+  ch=true;
+  while(ch){ch=false;
+    g.rules.forEach(r=>{
+      r.r.forEach((x,i)=>{if(!g.nt.has(x))return;
+        const rest=r.r.slice(i+1),fs=firstSeq(rest);
+        fs.set.forEach(y=>{if(!Fo[x].has(y)){Fo[x].add(y);ch=true;}
+          note(x,`<code>${y}</code>: vem logo depois de <code>${x}</code> em <code>${ruleText(r)}</code>`);});
+        if(fs.nul){Fo[r.l].forEach(y=>{if(!Fo[x].has(y)){Fo[x].add(y);ch=true;}});
+          if(x!==r.l)note(x,`herda <b>FOLLOW(${r.l})</b>: em <code>${ruleText(r)}</code> o que vem depois de <code>${x}</code> pode sumir (ε), então ${x} fica no fim de ${r.l}`);}});});}
+  return{F,Fo,nullable,firstSeq,why};}
+function lr0Build(g,ff){
+  let aug=g.start+"'";while(g.nt.has(aug))aug+="'";
+  const rules=[...g.rules,{l:aug,r:[g.start]}],ai=rules.length-1;
+  const key=it=>it.r+'.'+it.d;
+  const closure=items=>{const out=items.map(x=>({...x,kernel:true}));const seen=new Set(out.map(key));
+    for(let i=0;i<out.length;i++){const sym=rules[out[i].r].r[out[i].d];
+      if(sym&&g.nt.has(sym))rules.forEach((ru,ri)=>{if(ru.l===sym&&!seen.has(ri+'.0')){seen.add(ri+'.0');out.push({r:ri,d:0,kernel:false});}});}
+    return out;};
+  const states=[{items:closure([{r:ai,d:0}]),go:{}}],log=[];
+  const sig=items=>items.filter(x=>x.kernel).map(key).sort().join('|');
+  const idx=new Map([[sig(states[0].items),0]]);
+  for(let i=0;i<states.length;i++){
+    const st=states[i],syms=[];
+    st.items.forEach(it=>{const x=rules[it.r].r[it.d];if(x&&!syms.includes(x))syms.push(x);});
+    const moves=[];
+    syms.forEach(x=>{
+      const moved=st.items.filter(it=>rules[it.r].r[it.d]===x).map(it=>({r:it.r,d:it.d+1}));
+      const items=closure(moved),k=sig(items);let j=idx.get(k),isNew=false;
+      if(j==null){j=states.length;idx.set(k,j);states.push({items,go:{}});isNew=true;}
+      st.go[x]=j;moves.push({x,j,isNew});});
+    log.push({i,moves,reduces:st.items.filter(it=>it.d===rules[it.r].r.length).map(it=>it.r)});}
+  /* tabelas */
+  const mk=(slr)=>{
+    const act=states.map(()=>({})),gt=states.map(()=>({}));
+    const put=(i,a,v)=>{(act[i][a]=act[i][a]||[]);if(!act[i][a].includes(v))act[i][a].push(v);};
+    states.forEach((st,i)=>{
+      Object.entries(st.go).forEach(([x,j])=>{if(g.nt.has(x))gt[i][x]=j;else put(i,x,'s'+j);});
+      st.items.forEach(it=>{if(it.d!==rules[it.r].r.length)return;
+        if(it.r===ai){put(i,'$','acc');return;}
+        const cols=slr?[...ff.Fo[rules[it.r].l]]:[...g.T,'$'];
+        cols.forEach(a=>put(i,a,'r'+(it.r+1)));});});
+    const conflicts=[];
+    act.forEach((row,i)=>Object.entries(row).forEach(([a,v])=>{if(v.length>1)conflicts.push({i,a,v});}));
+    return{act,gt,conflicts};};
+  return{states,rules,aug,ai,log,lr0:mk(false),slr:mk(true),itemText:it=>{
+    const ru=rules[it.r];return `${ru.l} → ${[...ru.r.slice(0,it.d),'•',...ru.r.slice(it.d)].join(' ')}`.replace(/ → •$/,' → •').replace('→  •','→ •');}};}
+function llBuild(g,ff){
+  const M={};g.nts.forEach(n=>M[n]={});
+  g.rules.forEach((ru,ri)=>{const fs=ff.firstSeq(ru.r);
+    const cols=[...fs.set];if(fs.nul)ff.Fo[ru.l].forEach(a=>cols.push(a));
+    cols.forEach(a=>{(M[ru.l][a]=M[ru.l][a]||[]);if(!M[ru.l][a].includes(ri))M[ru.l][a].push(ri);});});
+  const conflicts=[];g.nts.forEach(n=>Object.entries(M[n]).forEach(([a,v])=>{if(v.length>1)conflicts.push({n,a,v});}));
+  /* recursão à esquerda (imediata ou indireta, simples) */
+  const leftRec=[];
+  g.nts.forEach(n=>{const seen=new Set(),q=[n];let found=false;
+    while(q.length&&!found){const x=q.pop();g.rules.filter(r=>r.l===x).forEach(r=>{
+      let i=0;while(i<r.r.length){const y=r.r[i];
+        if(y===n){found=true;}
+        else if(g.nt.has(y)&&!seen.has(y)){seen.add(y);q.push(y);}
+        if(g.nt.has(y)&&ff.nullable.has(y))i++;else break;}});}
+    if(found)leftRec.push(n);});
+  return{M,conflicts,leftRec};}
+/* transformações: devolve {text, notes} */
+function transformGrammar(g){
+  const notes=[];let rules=g.rules.map(r=>({l:r.l,r:[...r.r]}));let nts=[...g.nts];
+  const fresh=n=>{let m=n+"'";while(nts.includes(m))m+="'";nts.push(m);return m;};
+  /* 1) recursão à esquerda imediata */
+  const out=[];
+  nts.slice().forEach(n=>{
+    const mine=rules.filter(r=>r.l===n),rec=mine.filter(r=>r.r[0]===n),non=mine.filter(r=>r.r[0]!==n);
+    if(!rec.length){out.push(...mine);return;}
+    if(!non.length){out.push(...mine);notes.push(`<code>${n}</code> só tem produções recursivas: não dá para eliminar.`);return;}
+    const np=fresh(n);
+    notes.push(`<b>Recursão à esquerda em ${n}</b>: <code>${n} → ${n} α | β</code> vira <code>${n} → β ${np}</code> e <code>${np} → α ${np} | ε</code>.`);
+    non.forEach(r=>out.push({l:n,r:[...r.r,np]}));
+    rec.forEach(r=>out.push({l:np,r:[...r.r.slice(1),np]}));out.push({l:np,r:[]});});
+  rules=out;
+  /* 2) fatoração à esquerda (repete até estabilizar) */
+  let again=true,guard=0;
+  while(again&&guard++<20){again=false;const nr=[];
+    const order=[...new Set(rules.map(r=>r.l))];
+    order.forEach(n=>{
+      const mine=rules.filter(r=>r.l===n),groups=new Map();
+      mine.forEach(r=>{const k=r.r.length?r.r[0]:'';(groups.get(k)||groups.set(k,[]).get(k)).push(r);});
+      let handled=false;
+      mine.forEach(r=>{
+        const k=r.r.length?r.r[0]:'',gr=groups.get(k);
+        if(k===''||gr.length<2){nr.push(r);return;}
+        if(gr.done)return;gr.done=true;
+        let pre=gr[0].r.slice(0,1);
+        for(let i=1;;i++){const x=gr[0].r[i];if(x!==undefined&&gr.every(q=>q.r[i]===x))pre.push(x);else break;}
+        const np=fresh(n);
+        notes.push(`<b>Fatoração em ${n}</b>: o prefixo <code>${pre.join(' ')}</code> aparece em ${gr.length} alternativas. Fica <code>${n} → ${pre.join(' ')} ${np}</code> e <code>${np}</code> guarda o que vem depois.`);
+        nr.push({l:n,r:[...pre,np]});
+        gr.forEach(q=>nr.push({l:np,r:q.r.slice(pre.length)}));
+        again=true;handled=true;});
+    });
+    rules=nr;
+    /* reordena: pais antes dos novos nomes */
+  }
+  const names=[];rules.forEach(r=>{if(!names.includes(r.l))names.push(r.l);});
+  const text=names.map(n=>n+' -> '+rules.filter(r=>r.l===n).map(r=>r.r.length?r.r.join(' '):'eps').join(' | ')).join('\n');
+  if(!notes.length)notes.push('Nada a fazer: a gramática não tem recursão à esquerda imediata nem prefixos comuns.');
+  return{text,notes};}
+
+/* =====================================================
+   COMECE AQUI: viagem pelas fases
+   ===================================================== */
+(function(){
+  const stages=[
+    {n:'Léxica',s:'scanner',c:'var(--c1)',q:'Isto forma um token válido?',err:'<code>1A</code>, <code>#</code>, string sem fechar',
+     out:()=>h('div',{},['id(a)','=','num(2)','*','id(b)','+','id(c)'].map(t=>h('span',{class:'chip'},t))),
+     desc:'Lê <b>caracteres</b> e devolve <b>tokens</b> (as "palavras" da linguagem). No trabalho: <code>Lexico.x</code> (Alex).'},
+    {n:'Sintática',s:'parser',c:'var(--c2)',q:'Os tokens estão na ordem certa?',err:'falta <code>)</code>',
+     out:()=>h('div',{class:'svgwrap'},treeSVG(toTree(parseStmt('a = 2 * b + c')),{vh:60})),
+     desc:'Confere a gramática e monta a <b>árvore</b> (AST). No trabalho: <code>Sintatico.y</code> (Happy).'},
+    {n:'Semântica',s:'tipos e declarações',c:'var(--c3)',q:'Isto faz sentido?',err:'<code>int x = "a";</code>',
+     out:()=>h('div',{class:'svgwrap'},treeSVG(typeTree(parseStmt('a = 2 * b + c'),{a:'int',b:'int',c:'int'},[]),{vh:60})),
+     desc:'Anota a árvore com <b>tipos</b> (em azul), consulta a tabela de símbolos, insere coerções. No trabalho: <code>Semantico.hs</code>.'},
+    {n:'Cód. intermediário',s:'3 endereços',c:'var(--c4)',q:'Como fica numa forma linear, independente da máquina?',err:'—',
+     out:()=>h('div',{class:'lst'},genTAC(parseStmt('a = 2 * b + c'),false).code.map((x,i)=>h('div',{class:'ln'},h('span',{class:'n'},i+1),x))),
+     desc:'Transforma a árvore numa lista de passos simples: <code>x = y op z</code>, usando temporários (<code>t1</code>, <code>t2</code>…).'},
+    {n:'Otimização',s:'melhora o código',c:'var(--c5)',q:'Dá para fazer mais barato?',err:'—',
+     out:()=>h('div',{},h('div',{class:'lst'},h('div',{class:'ln'},h('span',{class:'n'},'antes'),'x = 2 * 8'),h('div',{class:'ln'},h('span',{class:'n'},'depois'),'x = 16')),h('p',{class:'mute'},'Exemplo: dobra de constantes. Na nossa linha não há o que otimizar.')),
+     desc:'Reescreve o código mantendo o significado, só que mais rápido ou menor.'},
+    {n:'Geração',s:'código final',c:'var(--c6)',q:'Qual a instrução da máquina alvo?',err:'—',
+     out:()=>h('div',{},h('div',{class:'lst'},['bipush 2','iload_2   ; b','imul','iload_3   ; c','iadd','istore_1 ; a'].map((x,i)=>h('div',{class:'ln'},h('span',{class:'n'},i+1),x))),h('p',{class:'mute'},'Assembly da JVM (slots: args=0, a=1, b=2, c=3).')),
+     desc:'Emite o código final. Erros de execução (divisão por zero, índice fora do vetor…) só aparecem rodando.'}];
+  const pipe=$('#pipe'),out=$('#pipeOut'),track=$('#track'),fill=$('i',track),mark=$('b',track);
+  let cur=0,timer=null;
+  const els=stages.map((st,i)=>{const e=h('div',{class:'stage',role:'button',tabindex:0,onclick:()=>{stop();sel(i);},onkeydown:ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();stop();sel(i);}}},h('b',{},st.n),h('small',{},st.s));pipe.append(e);return e;});
+  function sel(i){cur=i;const st=stages[i],pct=(i+0.5)/stages.length*100;
+    fill.style.width=pct+'%';mark.style.left=pct+'%';mark.textContent=i+1;
+    els.forEach((e,j)=>{e.classList.toggle('on',i===j);e.style.background=i===j?st.c:'';});
+    out.replaceChildren(h('div',{class:'row'},
+      h('div',{},h('h3',{},st.n),h('p',{html:st.desc}),h('p',{},h('b',{},'Pergunta: '),st.q),h('p',{},h('b',{},'Exemplo de erro: '),h('span',{html:st.err}))),
+      h('div',{},h('div',{class:'lbl'},'saída desta fase para a = 2 * b + c'),st.out())));}
+  function stop(){if(timer){clearInterval(timer);timer=null;$('#pipeGo').textContent='▶ ver a viagem';}}
+  $('#pipeGo').onclick=()=>{if(timer){stop();return;}
+    $('#pipeGo').textContent='⏸ pausar';sel(0);
+    timer=setInterval(()=>{if(cur>=stages.length-1)stop();else sel(cur+1);},2400);};
+  sel(0);
+})();
+
+/* =====================================================
+   LÉXICO: scanner animado
+   ===================================================== */
+(function(){
+  function scan(src){
+    const steps=[],toks=[],types=new Array(src.length).fill(null);let i=0;
+    const snap=(a,b,msg,kind)=>steps.push({src,types:[...types],look:[a,b],toks:[...toks],msg,kind:kind||''});
+    snap(0,0,'O scanner começa no início do texto. Ele pula espaços e vai juntando letras em <b>tokens</b>.');
+    while(i<src.length){
+      if(/\s/.test(src[i])){i++;continue;}
+      const st=i;let type;
+      if(/[A-Za-z_]/.test(src[i])){while(i<src.length&&/\w/.test(src[i]))i++;type='id';}
+      else if(/\d/.test(src[i])){while(i<src.length&&/\d/.test(src[i]))i++;
+        if(i<src.length&&/[A-Za-z_]/.test(src[i])){let j=i;while(j<src.length&&/\w/.test(src[j]))j++;
+          for(let k=st;k<j;k++)types[k]='err';
+          snap(st,j,`<b>Erro léxico!</b> <code>${src.slice(st,j)}</code> começa como número mas continua com letras. Nenhum padrão de token reconhece isso. Por isso <code>1A</code> é erro <b>léxico</b> e não sintático.`,'bad');return steps;}
+        type='num';}
+      else if('+-*/=()<>;'.includes(src[i])){i++;type='op';}
+      else{types[i]='err';snap(i,i+1,`<b>Erro léxico!</b> O caractere <code>${src[i]}</code> não pertence a nenhum token da linguagem.`,'bad');return steps;}
+      const lex=src.slice(st,i);for(let k=st;k<i;k++)types[k]=type;toks.push({type,lex});
+      snap(st,i,{id:`Letras seguidas formam um <b>identificador</b> (nome de variável): <code>${lex}</code>.`,num:`Dígitos seguidos formam um <b>número</b>: <code>${lex}</code>.`,op:`<code>${lex}</code> é um <b>símbolo</b> (operador/pontuação), vira um token sozinho.`}[type]);}
+    snap(src.length,src.length,`Fim do texto: <b>${toks.length} tokens</b> prontos para o parser. ✔`,'good');
+    return steps;}
+  const stp=stepper(st=>{
+    const chars=[...st.src].map((c,k)=>{
+      let cl=st.types[k]||'';
+      if(k>=st.look[0]&&k<st.look[1])cl+=' look';
+      if(!st.types[k]&&k>=st.look[1])cl+=' ahead';
+      return h('span',{class:cl},c===' '?' ':c);});
+    return h('div',{},h('div',{class:'lbl'},'texto sendo lido (a lupa sobe nas letras atuais)'),h('div',{class:'scan'},chars),
+      h('div',{class:'lbl'},'tokens produzidos'),h('div',{},st.toks.length?st.toks.map(t=>h('span',{class:'tk '+t.type},h('i',{},t.type),h('b',{},t.lex))):h('span',{class:'mute'},'—')),
+      h('div',{class:'act '+st.kind,html:st.msg}));},{ms:900});
+  $('#scW').append(stp.el);
+  const run=()=>stp.set(scan($('#scIn').value));
+  $('#scIn').addEventListener('input',run);
+  document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{$('#scIn').value=b.dataset.sc;run();});
+  run();
+  $('#quizFases').append(quiz([
+    {q:'<code>i = 1A;</code>',o:['Léxico','Sintático','Semântico','Execução'],a:0,why:'nenhum padrão de token reconhece <code>1A</code>.'},
+    {q:'<code>while (i &lt;= 5</code> &nbsp;(falta o <code>)</code>)',o:['Léxico','Sintático','Semântico','Execução'],a:1,why:'os tokens são válidos, mas a sequência viola a gramática.'},
+    {q:'<code>int x = "a";</code>',o:['Léxico','Sintático','Semântico','Execução'],a:2,why:'a gramática está ok, mas os tipos não combinam.'},
+    {q:'<code>#</code> solto no meio do código',o:['Léxico','Sintático','Semântico','Execução'],a:0,why:'caractere que nenhum token reconhece.'},
+    {q:'<code>y = z + 1;</code> sem ter declarado <code>z</code>',o:['Léxico','Sintático','Semântico','Execução'],a:2,why:'verificar declarações é análise semântica (tabela de símbolos).'},
+    {q:'<code>x = (a + b;</code>',o:['Léxico','Sintático','Semântico','Execução'],a:1,why:'parêntese não fechado: erro de gramática.'},
+    {q:'<code>v[5] = 1;</code> com <code>float v[5]</code> em C',o:['Léxico','Sintático','Semântico','Execução'],a:3,why:'C não checa limites; é comportamento indefinido em tempo de execução.'},
+    {q:'<code>x = 10 / 0;</code> com o divisor vindo do usuário',o:['Léxico','Sintático','Semântico','Execução'],a:3,why:'só dá para saber rodando: divisão por zero.'}]));
+})();
+
+/* =====================================================
+   MEMÓRIA
+   ===================================================== */
+(function(){
+  function steps(leak){
+    const code=['int g = 7;','void f() {','  int x = 1;','  int *p = malloc(40);',leak?'  // esqueci o free(p)!':'  free(p);','}','int main() { f(); }'];
+    const S=(line,msg,statics,frames,heap,kind)=>({code,line,msg,statics,frames,heap,kind:kind||''});
+    const G=['g = 7'],M={name:'main',vars:[]};
+    const out=[
+      S(0,'Antes de qualquer função rodar, o compilador já reservou <code>g</code> na área <b>estática</b>. Ela fica ali até o programa acabar.',G,[],[]),
+      S(6,'<code>main</code> começa: ganha um "prato" (quadro) na <b>pilha</b>.',G,[M],[]),
+      S(6,'<code>main</code> chama <code>f()</code>: um novo prato é empilhado <b>em cima</b>.',G,[M,{name:'f',vars:[]}],[]),
+      S(2,'<code>x</code> é variável local: mora no prato de <code>f</code>.',G,[M,{name:'f',vars:['x = 1']}],[]),
+      S(3,'<code>malloc(40)</code> pede 40 bytes ao <b>heap</b>. A variável <code>p</code> (na pilha) guarda só o <b>endereço</b>; o bloco em si mora no heap.',G,[M,{name:'f',vars:['x = 1','p = 0x5a0']}],[{addr:'0x5a0',st:''}]),
+      leak?S(4,'Nenhum <code>free</code>. O bloco continua ocupado.',G,[M,{name:'f',vars:['x = 1','p = 0x5a0']}],[{addr:'0x5a0',st:''}])
+          :S(4,'<code>free(p)</code> devolve o bloco ao depósito.',G,[M,{name:'f',vars:['x = 1','p = 0x5a0']}],[{addr:'0x5a0',st:'gone'}]),
+      leak?S(5,'<code>f</code> terminou: o prato saiu da pilha <b>sozinho</b> (<code>x</code> e <code>p</code> sumiram). Mas ninguém mais sabe o endereço <code>0x5a0</code>: o bloco ficou ocupado para sempre. Isso é um <b>vazamento de memória</b>.',G,[M],[{addr:'0x5a0',st:'orph'}],'bad')
+          :S(5,'<code>f</code> terminou: o prato saiu da pilha sozinho. O heap está limpo. Tudo certo ✔',G,[M],[],'good')];
+    return out;}
+  const stp=stepper(st=>{
+    const code=h('div',{class:'lst'},st.code.map((c,k)=>h('div',{class:'ln'+(k===st.line?' hl':'')},h('span',{class:'n'},k+1),c)));
+    const stat=st.statics.map(x=>h('div',{class:'bx fx'},h('b',{},'estática'),x));
+    const stack=st.frames.map(f=>h('div',{class:'bx fr'},h('b',{},'quadro de '+f.name+'()'),f.vars.length?f.vars.map(v=>h('div',{},v)):h('span',{class:'mute'},'(vazio)')));
+    const heap=st.heap.map(b=>h('div',{class:'bx hp'+(b.st==='orph'?' orph':'')+(b.st==='gone'?' gone':'')},h('b',{},b.st==='orph'?'órfão: ninguém aponta aqui':b.st==='gone'?'liberado':'bloco alocado'),b.addr+' · 40 bytes'));
+    return h('div',{},h('div',{class:'row'},h('div',{style:'flex:1 1 250px'},h('div',{class:'lbl'},'programa'),code),
+      h('div',{style:'flex:2 1 420px'},h('div',{class:'lbl'},'memória'),h('div',{class:'mgrid'},
+        h('div',{class:'mcol'},h('h4',{},'Estática'),h('div',{class:'in'},stat)),
+        h('div',{class:'mcol stack'},h('h4',{},'Pilha (cresce p/ cima)'),h('div',{class:'in'},stack)),
+        h('div',{class:'mcol'},h('h4',{},'Heap'),h('div',{class:'in'},heap))))),
+      h('div',{class:'act '+st.kind,html:st.msg}));},{ms:2200});
+  $('#mvW').append(stp.el);
+  seg($('#mvSeg'),[['ok','com free (certo)'],['leak','esqueci o free (vazamento)']],'ok',k=>stp.set(steps(k==='leak')));
+
+  const blocks=[
+    {n:'Não usado',s:'endereço 0',cls:'gap',d:'Endereço 0 fica reservado (acessar = falha de segmentação).'},
+    {n:'Código',s:'instruções do programa',d:'O programa compilado.'},
+    {n:'Dados estáticos',s:'globais, constantes, <code>static</code>',who:'o <b>compilador</b>',when:'só no <b>fim do programa</b>',ex:'<code>int g;</code>, <code>static int x;</code>'},
+    {n:'Heap  ↓',s:'alocação dinâmica',who:'o <b>programador</b> (<code>malloc</code>/<code>new</code>)',when:'<code>free</code> (ou coletor de lixo)',ex:'<code>malloc(40)</code>, <code>new Pessoa()</code>'},
+    {n:'Pilha  ↑',s:'registros de ativação',who:'a <b>chamada da função</b>',when:'quando a função <b>retorna</b> (automático)',ex:'<code>int x;</code> local, parâmetros'}];
+  const box=$('#mem'),info=$('#memInfo');
+  const bs=blocks.map((b,i)=>{const e=h('button',{class:b.cls||'',onclick:()=>sel(i)},h('b',{},b.n),h('small',{html:b.s}));box.append(e);return e;});
+  function sel(i){const b=blocks[i];bs.forEach((e,j)=>e.classList.toggle('on',i===j));
+    info.replaceChildren(h('h3',{},b.n.replace(/[↑↓]/g,'').trim()),
+      b.who?h('div',{class:'kv'},h('b',{},'Quem aloca'),h('span',{html:b.who}),h('b',{},'Quando libera'),h('span',{html:b.when}),h('b',{},'Exemplo'),h('span',{html:b.ex})):h('p',{html:b.d}),
+      h('div',{class:'tip'},'Heap e pilha crescem <b>um em direção ao outro</b>. Se se encontrarem, acabou a memória.'));}
+  sel(3);
+  $('#quizMem').append(quiz([
+    {q:'<code>int x;</code> declarado dentro de uma função',o:['Estática','Pilha','Heap'],a:1,why:'a chamada aloca, o retorno libera.'},
+    {q:'<code>malloc(40)</code>',o:['Estática','Pilha','Heap'],a:2,why:'você aloca e você libera (<code>free</code>).'},
+    {q:'<code>int g;</code> global',o:['Estática','Pilha','Heap'],a:0,why:'o compilador aloca; some só no fim do programa.'},
+    {q:'<code>static int n;</code> dentro de função',o:['Estática','Pilha','Heap'],a:0,why:'escopo <b>local</b>, vida <b>estática</b>: o valor persiste entre chamadas.'},
+    {q:'parâmetro <code>int n</code> de uma função',o:['Estática','Pilha','Heap'],a:1,why:'fica no registro de ativação.'},
+    {q:'<code>new Pessoa()</code> em Java',o:['Estática','Pilha','Heap'],a:2,why:'objetos Java vivem no heap; a variável local guarda só a referência.'}]));
+})();
+
+/* =====================================================
+   JAVA
+   ===================================================== */
+(function(){
+  $('#quizVin').append(quiz([
+    {q:'método <code>private</code>',o:['Estático','Dinâmico'],a:0,why:'não pode ser sobrescrito: decidido na compilação.'},
+    {q:'método sobrescrito, chamado por uma variável do tipo da superclasse',o:['Estático','Dinâmico'],a:1,why:'depende do objeto <b>real</b>, resolvido pela vtable.'},
+    {q:'método <code>static</code>',o:['Estático','Dinâmico'],a:0,why:'pertence à classe, não ao objeto.'},
+    {q:'sobrecarga (mesmo nome, parâmetros diferentes)',o:['Estático','Dinâmico'],a:0,why:'o compilador escolhe pelos tipos declarados dos argumentos.'},
+    {q:'método <code>final</code>',o:['Estático','Dinâmico'],a:0,why:'não pode ser sobrescrito.'}]));
+  const scen={
+    mexe:{code:'void mexe(Pessoa p) { p.idade = 30; }\nPessoa joao = new Pessoa(20);\nmexe(joao);',
+      st:[{t:'<b>Antes da chamada:</b> <code>joao</code> é o cartão com o endereço do objeto.',v:[['joao',0]],o:[[0,20]]},
+          {t:'<b>Dentro de <code>mexe</code>:</b> <code>p</code> é uma <b>fotocópia do cartão</b>, aponta para o <b>mesmo</b> objeto. <code>p.idade = 30</code> mexe <b>dentro</b> do objeto.',v:[['joao',0],['p',0]],o:[[0,30,1]]},
+          {t:'<b>Depois:</b> a cópia <code>p</code> some. <code>joao</code> vê <b>30</b> ✔ (o objeto foi mexido por dentro).',v:[['joao',0]],o:[[0,30,1]]}]},
+    troca:{code:'void troca(Pessoa p) { p = new Pessoa(99); }\nPessoa joao = new Pessoa(20);\ntroca(joao);',
+      st:[{t:'<b>Antes da chamada:</b> <code>joao</code> aponta para o objeto.',v:[['joao',0]],o:[[0,20]]},
+          {t:'<b>Dentro de <code>troca</code>:</b> <code>p = new Pessoa(99)</code> <b>rabisca a cópia</b> para outro endereço. <code>joao</code> continua apontando para o antigo.',v:[['joao',0],['p',1]],o:[[0,20],[1,99,1]]},
+          {t:'<b>Depois:</b> <code>joao</code> ainda vê <b>20</b> ✘ (trocar o parâmetro não afeta o chamador). O objeto 99 vira lixo.',v:[['joao',0]],o:[[0,20],[1,99,2]]}]}};
+  const stp=stepper(st=>{
+    const svg=s('svg',{viewBox:'0 0 460 150',width:460});
+    svg.append(s('defs',{},s('marker',{id:'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},s('path',{d:'M0 0L10 5L0 10z',style:'fill:var(--acc)'}))));
+    const vy=i=>26+i*50;
+    st.v.forEach(([nm,to],i)=>{svg.append(s('g',{class:'nd'},s('rect',{x:20,y:vy(i)-16,width:80,height:32,rx:8}),s('text',{x:60,y:vy(i)},nm)));
+      const oy=26+to*68;svg.append(s('line',{x1:100,y1:vy(i),x2:318,y2:oy+(i%2?6:-6),style:'stroke:var(--acc);stroke-width:2','marker-end':'url(#ar)'}));});
+    st.o.forEach(([id,idade,flag])=>{const y=26+id*68;
+      svg.append(s('g',{class:'nd'+(flag===2?' dead':flag===1?' mark':'')},s('rect',{x:320,y:y-22,width:120,height:44,rx:8}),s('text',{x:380,y:y-7},'Pessoa'),s('text',{x:380,y:y+10},'idade = '+idade)));});
+    return h('div',{},h('div',{class:'svgwrap'},svg),h('div',{class:'act',html:st.t}));},{ms:2400});
+  const pre=h('pre');$('#jv').append(pre,stp.el);
+  seg($('#jvSeg'),[['mexe','mexer dentro do objeto'],['troca','trocar o parâmetro']],'mexe',k=>{pre.textContent=scen[k].code;stp.set(scen[k].st);});
+})();
+
+/* =====================================================
+   PARSING LL / LR com árvore crescendo
+   ===================================================== */
+(function(){
+  const cols=['id','+','*','(',')','$'];
+  const LR={rules:[null,['E',3,'E → E + T'],['E',1,'E → T'],['T',3,'T → T * F'],['T',1,'T → F'],['F',3,'F → ( E )'],['F',1,'F → id']],
+    act:{0:{id:'s5','(':'s4'},1:{'+':'s6',$:'acc'},2:{'+':'r2','*':'s7',')':'r2',$:'r2'},3:{'+':'r4','*':'r4',')':'r4',$:'r4'},4:{id:'s5','(':'s4'},
+      5:{'+':'r6','*':'r6',')':'r6',$:'r6'},6:{id:'s5','(':'s4'},7:{id:'s5','(':'s4'},8:{'+':'s6',')':'s11'},9:{'+':'r1','*':'s7',')':'r1',$:'r1'},
+      10:{'+':'r3','*':'r3',')':'r3',$:'r3'},11:{'+':'r5','*':'r5',')':'r5',$:'r5'}},
+    go:{0:{E:1,T:2,F:3},4:{E:8,T:2,F:3},6:{T:9,F:3},7:{F:10}}};
+  const LL={nts:['E',"E'",'T',"T'",'F'],
+    tab:{E:{id:['T',"E'"],'(':['T',"E'"]},"E'":{'+':['+','T',"E'"],')':[],$:[]},T:{id:['F',"T'"],'(':['F',"T'"]},"T'":{'+':[],'*':['*','F',"T'"],')':[],$:[]},F:{id:['id'],'(':['(','E',')']}}};
+  const pr=(X,r)=>`${X} → ${r.length?r.join(' '):'ε'}`;
+  function toks(src){
+    const t=src.match(/id|[+*()]|\S/g)||[];
+    return{t:[...t,'$'],bad:t.find(x=>!['id','+','*','(',')'].includes(x))};}
+  function runLR(tk){
+    const stack=[{sym:'',st:0,tree:null}],steps=[];let i=0;
+    for(let n=0;n<200;n++){
+      const top=stack[stack.length-1].st,a=tk[i],ac=(LR.act[top]||{})[a];
+      const fo=stack.slice(1).map(x=>cloneTree(x.tree));
+      if(ac&&ac[0]==='r'){const len=LR.rules[+ac.slice(1)][1];fo.slice(-len).forEach(t=>t.cls=(t.cls||'')+' cur');}
+      const base={stack:stack.map(x=>({sym:x.sym,st:x.st})),rest:tk.slice(i),hl:[top,a],forest:fo};
+      if(!ac){steps.push({...base,msg:`Estado ${top} lendo <code>${a}</code>: célula vazia da tabela ⇒ <b>erro de sintaxe</b>.`,kind:'bad'});return steps;}
+      if(ac==='acc'){steps.push({...base,msg:'<b>Aceito!</b> Sobrou uma árvore só, com <code>E</code> na raiz: a entrada pertence à linguagem. ✔',kind:'good'});return steps;}
+      if(ac[0]==='s'){const ns=+ac.slice(1);
+        steps.push({...base,msg:`<b>Shift ${ns}</b>: empilha a peça <code>${a}</code> e vai ao estado ${ns}.`});
+        stack.push({sym:a,st:ns,tree:{label:a,kids:[],cls:'term'}});i++;}
+      else{const[r,len,txt]=LR.rules[+ac.slice(1)];
+        steps.push({...base,msg:`<b>Reduce ${ac.slice(1)}</b> (<code>${txt}</code>): as ${len} peça(s) em destaque formam o lado direito da regra ⇒ junta numa peça só, <code>${r}</code>.`});
+        const popped=stack.splice(stack.length-len,len),back=stack[stack.length-1].st;
+        stack.push({sym:r,st:LR.go[back][r],tree:{label:r,kids:popped.map(x=>x.tree)}});}}
+    return steps;}
+  function runLL(tk){
+    const root={label:'E',kids:[],exp:false};
+    const stack=[{sym:'$'},{sym:'E',node:root}],steps=[];let i=0;
+    const isNT=l=>LL.nts.includes(l);
+    function snapTree(){
+      (function mark(n){n.cls=n.matched?'term':(isNT(n.label)&&!n.exp?'pend':'');n.kids.forEach(mark);})(root);
+      const top=stack[stack.length-1];if(top.node)top.node.cls=(top.node.cls||'')+' cur';
+      return[cloneTree(root)];}
+    for(let n=0;n<200;n++){
+      const X=stack[stack.length-1],a=tk[i];
+      const base={stack:[...stack].reverse().map(x=>x.sym),rest:tk.slice(i),hl:[isNT(X.sym)?X.sym:null,a],forest:snapTree()};
+      if(X.sym==='$'&&a==='$'){steps.push({...base,hl:[null,null],msg:'<b>Aceito!</b> Pilha e entrada acabaram juntas e a árvore está completa. ✔',kind:'good'});return steps;}
+      if(!isNT(X.sym)){
+        if(X.sym===a){steps.push({...base,hl:[null,null],msg:`<b>Casa</b>: o topo <code>${a}</code> é igual à entrada. Desempilha e avança na entrada.`});X.node.matched=true;stack.pop();i++;continue;}
+        steps.push({...base,hl:[null,null],msg:`Topo <code>${X.sym}</code> ≠ entrada <code>${a}</code> ⇒ <b>erro de sintaxe</b>.`,kind:'bad'});return steps;}
+      const p=LL.tab[X.sym][a];
+      if(!p){steps.push({...base,msg:`Tabela M[${X.sym}, ${a}] vazia ⇒ <b>erro de sintaxe</b>.`,kind:'bad'});return steps;}
+      steps.push({...base,msg:`<b>Expande</b> M[${X.sym}, ${a}] = <code>${pr(X.sym,p)}</code>: o nó amarelo ganha filhos. Os símbolos entram na pilha de trás para frente (o primeiro fica no topo).`});
+      stack.pop();X.node.exp=true;
+      if(!p.length)X.node.kids=[{label:'ε',kids:[],matched:true,exp:true}];
+      else{X.node.kids=p.map(sym=>({label:sym,kids:[],exp:false}));[...X.node.kids].reverse().forEach(nd=>stack.push({sym:nd.label,node:nd}));}}
+    return steps;}
+  function grid(head,rows,hl){
+    return h('div',{class:'tbl'},h('table',{class:'ptab'},h('tr',{},h('th',{}),head.map(c=>h('th',{},c))),
+      rows.map(([rn,cells])=>h('tr',{},h('th',{},rn),cells.map((c,j)=>h('td',{class:(c===''?'empty ':'')+(hl&&hl[0]===rn&&hl[1]===head[j]?'hl':'')},c||'·'))))));}
+  const lrTable=hl=>grid([...cols,'E','T','F'],Object.keys(LR.act).map(Number).map(st=>[st,[...cols.map(c=>(LR.act[st]||{})[c]||''),...['E','T','F'].map(n=>(LR.go[st]||{})[n]??'')]]),hl);
+  const llTable=hl=>grid(cols,LL.nts.map(X=>[X,cols.map(c=>{const p=LL.tab[X][c];return p?pr(X,p).replace(X+' → ',''):'';})]),hl);
+  let mode='lr';
+  const stp=stepper(st=>{
+    $('#pTab').replaceChildren(h('div',{class:'lbl'},mode==='lr'?'Tabela SLR (ações | desvios)':'Tabela LL(1) M[X, a]'),mode==='lr'?lrTable(st.hl):llTable(st.hl));
+    const last=st.stack.length-1;
+    const stackEls=mode==='lr'
+      ?st.stack.map((x,k)=>[x.sym?h('span',{class:'cell nt'+(k===last?' pop':'')},x.sym):null,h('span',{class:'cell st'+(k===last?' pop':'')},x.st)])
+      :st.stack.map((x,k)=>h('span',{class:'cell '+(LL.nts.includes(x)?'nt':'')+(k===0?' pop':'')},x));
+    return h('div',{},
+      h('div',{class:'row'},
+        h('div',{},h('div',{class:'lbl'},mode==='lr'?'pilha (estado · símbolo · estado …)':'pilha (topo à esquerda)'),h('div',{class:'stk'},stackEls),
+          h('div',{class:'lbl'},'entrada restante'),h('div',{class:'stk'},st.rest.map(t=>h('span',{class:'cell'},t)))),
+        h('div',{class:'act '+(st.kind||''),html:st.msg,style:'margin-top:0'})),
+      h('div',{class:'lbl'},mode==='lr'?'peças já montadas (cada reduce junta peças numa árvore maior)':'árvore de derivação (amarelo = ainda por expandir, azul = casado)'),
+      h('div',{class:'forest'},st.forest.length?st.forest.map(t=>h('div',{},treeSVG(t,{vh:54,minU:44,maxW:560}))):h('span',{class:'mute'},'nenhuma peça ainda: só vamos empilhar (shift).')));},{ms:1400});
+  $('#pStep').append(stp.el);
+  function gram(){
+    $('#pGram').replaceChildren(h('div',{class:'lbl'},'Gramática'),
+      h('pre',{},mode==='lr'?'1  E → E + T\n2  E → T\n3  T → T * F\n4  T → F\n5  F → ( E )\n6  F → id':"E  → T E'\nE' → + T E' | ε\nT  → F T'\nT' → * F T' | ε\nF  → ( E ) | id"),
+      h('p',{class:'mute'},mode==='lr'?'bottom-up: empilha (shift) e reduz.':'top-down: já sem recursão à esquerda.'));}
+  function run(){
+    const {t,bad}=toks($('#pIn').value);
+    if(bad){stp.set([{stack:mode==='lr'?[{sym:'',st:0}]:['$','E'],rest:t,hl:[null,null],forest:[],msg:`Símbolo inválido: <code>${bad}</code>. Use apenas id + * ( ).`,kind:'bad'}]);return;}
+    stp.set(mode==='lr'?runLR(t):runLL(t));}
+  $('#pIn').addEventListener('input',run);
+  $('#pEx1').onclick=()=>{$('#pIn').value='( id + id ) * id';run();};
+  $('#pEx2').onclick=()=>{$('#pIn').value='id + * id';run();};
+  seg($('#pSeg'),[['lr','LR (bottom-up, monta o quebra-cabeça)'],['ll','LL(1) (top-down, divide a foto)']],'lr',m=>{mode=m;gram();run();});
+})();
+
+/* =====================================================
+   AUTOTESTE
+   ===================================================== */
+(function(){
+  const auto=[
+    ['Por que <code>1A</code> é erro léxico e não sintático?','nenhum padrão de token o reconhece.'],
+    ['Dê um exemplo de erro que o compilador Java não detecta, mas a JVM sim.','divisão por zero, índice fora do vetor, referência nula.'],
+    ['Em Java, por que <code>swap(int a, int b)</code> não funciona?','passagem por valor copia os inteiros.'],
+    ['Qual a diferença entre <code>static int x</code> em uma função e uma variável local normal?','mesmo escopo local, mas vida <b>estática</b> (o valor persiste entre chamadas).'],
+    ['Em SLR, por que <code>T → int.</code> só reduz na coluna <code>id</code>?','FOLLOW(T) = {id}.'],
+    ['Por que <code>L → L , T id</code> impede uma tabela LL(1)?','recursão à esquerda gera laço infinito no top-down.'],
+    ['Converta <code>(a + b) * c</code> para pós-fixa.','<code>a b + c *</code>']];
+  $('#auto').append(auto.map(([q,a],i)=>h('details',{class:'rv'},h('summary',{html:`${i+1}. ${q}`}),h('p',{html:a}))));
+})();
+
+
+/* =====================================================
+   LABORATÓRIO DE GRAMÁTICAS
+   ===================================================== */
+const LAB_PRESETS=[
+  ['Q10 · S → a S b | c  (SLR)','S -> a S b | c','a c b'],
+  ['Expressões (LR, com recursão à esquerda)','E -> E + T | T\nT -> T * F | F\nF -> ( E ) | id','id + id * id'],
+  ['Q11 · if / else (dangling else)','C -> if B then C else C | if B then C | x\nB -> b','if b then x else x'],
+  ['Expressões já prontas p/ LL(1)',"E -> T E'\nE' -> + T E' | eps\nT -> F T'\nT' -> * F T' | eps\nF -> ( E ) | id",'id + id * id'],
+  ['Q9 · ambígua: E → E + E | E * E | id','E -> E + E | E * E | id','id + id * id'],
+  ['Conflito LR(0) que o SLR resolve','E -> T + E | T\nT -> id','id + id'],
+  ['Nem SLR(1) consegue','S -> L = R | R\nL -> * R | id\nR -> L','id = id'],
+  ['Lista com recursão à esquerda','L -> L , id | id','id , id , id']];
+const LAB={g:null,ff:null,lr:null,ll:null,tab:'ff',sub:'slr',mode:'lr'};
+function labLoad(text,input,tab){
+  $('#labG').value=text;if(input!=null)$('#labIn').value=input;
+  LAB.tab=tab||'ff';labCompute();labSeg(LAB.tab);goSec('lab');}
+let labSeg=()=>{};
+function labCompute(){
+  const err=$('#labErr');
+  try{const g=parseGrammar($('#labG').value);
+    LAB.g=g;LAB.ff=firstFollow(g);LAB.lr=lr0Build(g,LAB.ff);LAB.ll=llBuild(g,LAB.ff);err.textContent='';}
+  catch(e){err.textContent='⚠ '+e.message;LAB.g=null;}
+  labVerdict();labRender();}
+function labVerdict(){
+  const box=$('#labVerdict');box.replaceChildren();
+  if(!LAB.g)return;
+  const ll=!LAB.ll.conflicts.length&&!LAB.ll.leftRec.length,l0=!LAB.lr.lr0.conflicts.length,sl=!LAB.lr.slr.conflicts.length;
+  const c=(ok,t)=>h('span',{class:'chip '+(ok?'ok':'bad')},(ok?'✔ ':'✘ ')+t);
+  box.append(c(ll,'LL(1)'),c(l0,'LR(0)'),c(sl,'SLR(1)'));}
+function labRender(){
+  const v=$('#labView');v.replaceChildren();
+  if(!LAB.g){v.append(h('p',{class:'mute'},'Corrija a gramática acima.'));return;}
+  ({ff:labFF,aut:labAut,tab:labTab,ll:labLL,tr:labTr,sim:labSim}[LAB.tab])(v);}
+const sym=x=>x==='$'?'$':x;
+function rulesList(g,hl){
+  return h('div',{class:'gl'},LAB.lr.rules.slice(0,g.rules.length).map((r,i)=>h('div',{class:'ru'+(hl===i?' cur':'')},h('i',{},i+1+'.'),ruleText(r))));}
+/* ---- FIRST / FOLLOW ---- */
+function labFF(v){
+  const{g,ff}=LAB;
+  v.append(h('div',{class:'plain'},h('b',{},'Em português claro'),
+    h('span',{html:'<b>FIRST(X)</b> = com que terminais pode <i>começar</i> o que X gera. <b>FOLLOW(X)</b> = que terminais podem aparecer <i>logo depois</i> de X em alguma frase. <code>$</code> = fim da entrada. Abra "como calculei" para ver de onde veio cada elemento.'})));
+  const rows=g.nts.map(n=>{
+    const f=[...ff.F[n]];if(ff.nullable.has(n))f.push('ε');
+    return h('tr',{},h('td',{class:'l'},h('b',{},n)),h('td',{},ff.nullable.has(n)?'sim':'não'),h('td',{class:'l'},'{ '+f.join(', ')+' }'),h('td',{class:'l'},'{ '+[...ff.Fo[n]].join(', ')+' }'));});
+  v.append(h('div',{class:'row'},
+    h('div',{style:'flex:2 1 380px'},h('div',{class:'tbl'},h('table',{class:'gt'},h('tr',{},h('th',{},''),h('th',{},'anula? (→ε)'),h('th',{},'FIRST'),h('th',{},'FOLLOW')),rows))),
+    h('div',{},h('div',{class:'lbl'},'produções (numeradas)'),rulesList(g))));
+  v.append(g.nts.map(n=>h('details',{class:'rv'},h('summary',{},`como calculei FIRST/FOLLOW de ${n}`),
+    h('p',{html:'<b>FIRST('+n+')</b>: olhe o primeiro símbolo de cada produção de '+n+' ('+g.rules.filter(r=>r.l===n).map(r=>'<code>'+(r.r[0]||'ε')+'</code>').join(', ')+'). Se for não terminal, use o FIRST dele; se ele anular (ε), olhe também o próximo símbolo.'}),
+    h('p',{html:'<b>FOLLOW('+n+')</b>, elemento por elemento:'}),
+    h('ul',{},ff.why[n].length?ff.why[n].map(x=>h('li',{html:x})):h('li',{},'(nenhum: '+n+' nunca aparece à direita de uma produção)')))));}
+/* ---- autômato LR(0) ---- */
+function autLayout(lr){
+  const st=lr.states,depth=new Array(st.length).fill(-1);depth[0]=0;
+  for(let i=0;i<st.length;i++)Object.values(st[i].go).forEach(j=>{if(depth[j]<0)depth[j]=depth[i]+1;});
+  const box=st.map(s=>{const lines=s.items.map(it=>lr.itemText(it));
+    return{w:Math.max(80,Math.max(...lines.map(x=>x.length))*7.1+20),h:20+lines.length*16+8,lines};});
+  const cols=[];st.forEach((_,i)=>(cols[depth[i]]=cols[depth[i]]||[]).push(i));
+  const colW=cols.map(c=>Math.max(...c.map(i=>box[i].w)));
+  const GAPX=96,GAPY=26,TOP=70;let x=10;const pos=[];
+  cols.forEach((c,ci)=>{let y=TOP;c.forEach(i=>{pos[i]={x,y,w:box[i].w,h:box[i].h,d:ci};y+=box[i].h+GAPY;});x+=colW[ci]+GAPX;});
+  const W=x,H=Math.max(...cols.map(c=>c.reduce((a,i)=>a+box[i].h+GAPY,TOP)))+10;
+  return{pos,box,W,H,depth};}
+function autSVG(lay,known,processed,curI,newJs){
+  const lr=LAB.lr,svg=s('svg',{viewBox:`0 0 ${lay.W} ${lay.H}`,width:lay.W,role:'img','aria-label':'autômato LR(0)'});
+  svg.append(s('defs',{},s('marker',{id:'am',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},s('path',{d:'M0 0L10 5L0 10z',style:'fill:var(--mute)'})),
+    s('marker',{id:'amc',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},s('path',{d:'M0 0L10 5L0 10z',style:'fill:var(--acc)'}))));
+  const P=lay.pos;
+  processed.forEach(i=>Object.entries(lr.states[i].go).forEach(([x,j])=>{
+    if(!known.has(j))return;const a=P[i],b=P[j],cur=i===curI;let d,lx,ly;
+    if(i===j){d=`M${a.x+a.w*0.3} ${a.y} C${a.x+a.w*0.3} ${a.y-40} ${a.x+a.w*0.7} ${a.y-40} ${a.x+a.w*0.7} ${a.y-2}`;lx=a.x+a.w/2;ly=a.y-34;}
+    else if(b.d>a.d){const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x,y2=b.y+Math.min(b.h/2,24),mx=(x1+x2)/2;
+      d=`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2-2} ${y2}`;lx=mx;ly=(y1+y2)/2-6;}
+    else{const x1=a.x+a.w*0.5,y1=a.y,x2=b.x+b.w*0.5,y2=b.y,top=Math.min(y1,y2)-26-Math.abs(a.d-b.d)*10;
+      d=`M${x1} ${y1} C${x1} ${top} ${x2} ${top} ${x2} ${y2-2}`;lx=(x1+x2)/2;ly=top+8;}
+    svg.append(s('path',{class:'ge'+(cur?' cur':''),d,'marker-end':`url(#${cur?'amc':'am'})`}));
+    svg.append(s('text',{class:'gl2',x:lx,y:ly,style:cur?'fill:var(--acc);font-size:14px':'fill:var(--mute)'},x));}));
+  known.forEach(i=>{const p=P[i],b=lay.box[i];
+    const g=s('g',{class:'stb'+(i===curI?' cur':'')+(processed.has(i)?'':' pend')+(newJs&&newJs.has(i)?' new':'')},
+      s('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:9}),s('text',{class:'hd',x:p.x+10,y:p.y+16},'I'+i));
+    lr.states[i].items.forEach((it,k)=>g.append(s('text',{class:it.kernel?(it.d===lr.rules[it.r].r.length?'red':''):'add',x:p.x+10,y:p.y+34+k*16},b.lines[k])));
+    svg.append(g);});
+  return svg;}
+function labAut(v){
+  const lr=LAB.lr,lay=autLayout(lr);
+  v.append(h('div',{class:'plain'},h('b',{},'Em português claro'),h('span',{html:'Cada <b>estado</b> é uma "foto" de onde o parser pode estar na gramática. O <b>•</b> marca até onde já foi lido. Se o • está antes de um não terminal, ele pode virar qualquer produção dele: isso é o <b>fecho</b> (itens em cinza). Cada seta é um <b>goto</b>: ler o símbolo e avançar o •. Estados iguais são reaproveitados. Aperte ▶ para construir um estado por vez.'})));
+  const steps=lr.log.map(l=>l);
+  const stp=stepper((l,i)=>{
+    const known=new Set([0]),processed=new Set();
+    for(let k=0;k<=i;k++){processed.add(lr.log[k].i);lr.log[k].moves.forEach(m=>known.add(m.j));}
+    const newJs=new Set(l.moves.filter(m=>m.isNew).map(m=>m.j));
+    const mv=l.moves.map(m=>`<li><code>goto(I${l.i}, ${m.x}) = I${m.j}</code> ${m.isNew?'<span class="chip ok">estado novo</span>':'<span class="chip warn">já existia, reaproveita</span>'}</li>`).join('');
+    const red=l.reduces.map(r=>`<code>${ruleText(lr.rules[r])} •</code>`).join(', ');
+    return h('div',{},h('div',{class:'svgwrap'},autSVG(lay,known,processed,l.i,newJs)),
+      h('div',{class:'act',html:`<b>Processando I${l.i}.</b> `+(l.moves.length?`Símbolos logo depois do •: ${l.moves.map(m=>'<code>'+m.x+'</code>').join(', ')}. Para cada um: avance o • em todos os itens e feche.<ul>${mv}</ul>`:'Nenhum símbolo depois do •: só tem item completo.')
+        +(red?`Itens completos: ${red} ⇒ viram <b>reduce</b> na tabela (e <code>S'→S•</code> vira <b>accept</b>).`:'')
+        +(i===lr.log.length-1?`<br><b>Pronto:</b> ${lr.states.length} estados.`:'')}));},{ms:1700});
+  v.append(stp.el);stp.set(steps);}
+/* ---- tabela LR ---- */
+function labTab(v){
+  const{g,lr,ff}=LAB;
+  const sub=h('div',{class:'seg'});v.append(h('div',{class:'ctrl'},sub));
+  const area=h('div');v.append(area);
+  seg(sub,[['lr0','LR(0): reduz em toda a linha'],['slr','SLR(1): reduz só em FOLLOW']],LAB.sub,k=>{LAB.sub=k;draw(k);});
+  function draw(k){
+    const T=lr[k],cols=[...g.T,'$'],nts=g.nts;
+    const head=h('tr',{},h('th',{rowspan:2},'estado'),h('th',{colspan:cols.length},'ação'),h('th',{colspan:nts.length},'desvio (goto)'));
+    const head2=h('tr',{},cols.map(c=>h('th',{},c)),nts.map(n=>h('th',{},n)));
+    const body=lr.states.map((st,i)=>h('tr',{},h('th',{},i),
+      cols.map(a=>{const c=T.act[i][a];return h('td',{class:!c?'empty':c.length>1?'conf':c[0][0]==='s'?'s':c[0][0]==='r'?'r':'acc'},c?c.join(' / '):'·');}),
+      nts.map(n=>{const c=T.gt[i][n];return h('td',{class:c==null?'empty':''},c==null?'·':c);})));
+    const conf=T.conflicts.map(c=>{
+      const kind=c.v.filter(x=>x[0]==='r').length>1?'reduce/reduce':'shift/reduce';
+      return `<li>Estado <b>${c.i}</b>, coluna <code>${c.a}</code>: <code>${c.v.join(' / ')}</code> (${kind})</li>`;}).join('');
+    let why='';
+    if(T.conflicts.length)why=k==='lr0'?'No LR(0) a redução vai em <b>todas</b> as colunas; basta ter um shift ou outro reduce no mesmo estado para dar conflito. Veja se o SLR(1) resolve (aba ao lado).'
+      :'Mesmo restringindo a redução a FOLLOW, ainda há duas ações possíveis. Para gramáticas ambíguas isso é esperado. Sem ambiguidade, é preciso LALR(1)/LR(1).';
+    area.replaceChildren(h('div',{class:'row'},
+      h('div',{style:'flex:3 1 460px'},h('div',{class:'tbl'},h('table',{class:'gt'},head,head2,body))),
+      h('div',{},h('div',{class:'lbl'},'produções (r1, r2…)'),h('div',{class:'gl'},[h('div',{class:'ru'},h('i',{},'0.'),ruleText(lr.rules[lr.ai])+'   (aumentada)'),...lr.rules.slice(0,g.rules.length).map((r,i)=>h('div',{class:'ru'},h('i',{},i+1+'.'),ruleText(r)))]),
+        k==='slr'?h('div',{class:'lbl'},'FOLLOW usado'):null,
+        k==='slr'?h('div',{class:'mono',html:g.nts.map(n=>`FOLLOW(${n}) = { ${[...ff.Fo[n]].join(', ')} }`).join('<br>')}):null)),
+      h('div',{class:'act '+(T.conflicts.length?'bad':'good'),html:T.conflicts.length?`<b>Conflitos ⇒ não é ${k==='lr0'?'LR(0)':'SLR(1)'}:</b><ul>${conf}</ul>${why}`:`<b>Sem conflitos ⇒ a gramática é ${k==='lr0'?'LR(0)':'SLR(1)'} ✔</b>`}));}
+  draw(LAB.sub);}
+/* ---- tabela LL(1) ---- */
+function labLL(v){
+  const{g,ll,ff}=LAB,cols=[...g.T,'$'];
+  const body=g.nts.map(n=>h('tr',{},h('th',{},n),cols.map(a=>{const c=ll.M[n][a];
+    return h('td',{class:!c?'empty':c.length>1?'conf':'',style:'text-align:left'},c?c.map(ri=>h('div',{},ruleText(g.rules[ri]))):'·');})));
+  let msg='';
+  if(ll.leftRec.length)msg+=`<li><b>Recursão à esquerda</b> em ${ll.leftRec.map(x=>'<code>'+x+'</code>').join(', ')}: o parser top-down expandiria o mesmo não terminal para sempre. Vá em <b>Transformar</b>.</li>`;
+  ll.conflicts.forEach(c=>msg+=`<li>Célula <b>M[${c.n}, ${c.a}]</b> tem ${c.v.length} produções: ${c.v.map(ri=>'<code>'+ruleText(g.rules[ri])+'</code>').join(' e ')}.</li>`);
+  const pre=g.nts.filter(n=>{const f=g.rules.filter(r=>r.l===n&&r.r.length).map(r=>r.r[0]);return f.length!==new Set(f).size;});
+  if(pre.length)msg+=`<li>Prefixo comum em ${pre.map(x=>'<code>'+x+'</code>').join(', ')} (alternativas começando igual): falta <b>fatoração</b>.</li>`;
+  const ok=!ll.conflicts.length&&!ll.leftRec.length;
+  v.append(h('div',{class:'plain'},h('b',{},'Em português claro'),h('span',{html:'A tabela responde: <i>"estou expandindo o não terminal <b>A</b> (linha) e o próximo token é <b>a</b> (coluna): que produção uso?"</i>. Regra de preenchimento de <code>A → α</code>: coloque nas colunas de <b>FIRST(α)</b>; se α pode virar ε, coloque também nas colunas de <b>FOLLOW(A)</b>. Duas produções na mesma célula ⇒ não é LL(1).'})));
+  v.append(h('div',{class:'row'},h('div',{style:'flex:3 1 460px'},h('div',{class:'tbl'},h('table',{class:'gt'},h('tr',{},h('th',{},''),cols.map(c=>h('th',{},c))),body))),
+    h('div',{},h('div',{class:'lbl'},'produções'),rulesList(g))));
+  v.append(h('div',{class:'act '+(ok?'good':'bad'),html:ok?'<b>Sem conflitos ⇒ a gramática é LL(1) ✔</b>':`<b>Não é LL(1):</b><ul>${msg}</ul>`}));}
+/* ---- transformar ---- */
+function labTr(v){
+  const t=transformGrammar(LAB.g);
+  v.append(h('div',{class:'plain'},h('b',{},'Em português claro'),h('span',{html:'Para usar o parser top-down (LL) é preciso <b>arrumar</b> a gramática: tirar a recursão à esquerda (senão entra em laço infinito) e <b>fatorar</b> prefixos iguais (senão ele não sabe qual alternativa escolher olhando só 1 token).'})));
+  v.append(h('div',{class:'row'},
+    h('div',{},h('div',{class:'lbl'},'antes'),h('pre',{},$('#labG').value)),
+    h('div',{},h('div',{class:'lbl'},'depois'),h('pre',{},t.text),h('button',{class:'btn pri',onclick:()=>{$('#labG').value=t.text;labCompute();labSeg('ll');}},'usar esta gramática e ver a tabela LL(1) →'))));
+  v.append(h('div',{class:'act'},h('b',{},'O que foi feito:'),h('ul',{},t.notes.map(x=>h('li',{html:x})))));
+  v.append(h('div',{class:'tip',html:'<b>Receita:</b> <code>A → A α | β</code> ⇒ <code>A → β A\'</code>, <code>A\' → α A\' | ε</code>. &nbsp; Fatoração: <code>A → x y | x z</code> ⇒ <code>A → x A\'</code>, <code>A\' → y | z</code>.'}));}
+/* ---- simular ---- */
+function labSim(v){
+  const{g}=LAB;
+  const sub=h('div',{class:'seg'});
+  const inp=h('input',{type:'text',value:$('#labIn').value,'aria-label':'Entrada'});
+  inp.addEventListener('input',()=>{$('#labIn').value=inp.value;run();});
+  v.append(h('div',{class:'ctrl'},sub,inp,h('span',{class:'mute'},'tokens separados por espaço')));
+  const area=h('div');v.append(area);
+  seg(sub,[['lr','LR (SLR(1)): empilha e reduz'],['ll','LL(1): expande e confere']],LAB.mode,k=>{LAB.mode=k;run();});
+  function run(){
+    const toks=inp.value.trim().split(/\s+/).filter(Boolean);
+    const st=LAB.mode==='lr'?simLR(toks):simLL(toks);
+    const stp=stepper((s,i,all)=>h('div',{},
+      h('div',{class:'row'},
+        h('div',{style:'flex:1.3 1 360px'},h('div',{class:'tbl'},h('table',{class:'gt'},h('tr',{},h('th',{},'#'),h('th',{},LAB.mode==='lr'?'pilha':'pilha (topo à esquerda)'),h('th',{},'entrada'),h('th',{},'ação')),
+          all.slice(0,i+1).map((r,k)=>h('tr',{class:k===i?'cur':''},h('td',{},k+1),h('td',{class:'l'},r.stack),h('td',{class:'l'},r.input),h('td',{class:'l'},r.act)))))),
+        h('div',{style:'flex:1 1 300px'},h('div',{class:'lbl'},LAB.mode==='lr'?'peças já montadas (árvores na pilha)':'árvore de derivação (tracejado = ainda a expandir)'),
+          h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},s.forest.map(t=>h('div',{class:'svgwrap'},treeSVG(t,{vh:56,minU:44,maxW:520,cls:n=>n.cls||''})))))),
+      h('div',{class:'act '+(s.kind||''),html:s.msg})),{ms:1300});
+    area.replaceChildren(stp.el);stp.set(st);}
+  run();}
+function dupTree(n){return{label:n.label,cls:n.cls,matched:n.matched,exp:n.exp,kids:n.kids.map(dupTree)};}
+function simLR(toks){
+  const{g,lr}=LAB,T=lr.slr,rows=[],tk=[...toks,'$'];
+  let stack=[{st:0,node:null,sym:null}],i=0,guard=0;
+  const sTxt=()=>stack.map(x=>x.sym?`${x.sym} ${x.st}`:x.st).join(' ');
+  const forest=()=>stack.filter(x=>x.node).map(x=>dupTree(x.node));
+  const push=(act,msg,kind)=>rows.push({stack:sTxt(),input:tk.slice(i).join(' '),act,msg,kind,forest:forest()});
+  push('início','Pilha só com o estado 0. Em cada passo: olhe o <b>estado do topo</b> e o <b>próximo token</b> e consulte a tabela SLR.');
+  while(guard++<300){
+    const top=stack[stack.length-1].st,a=tk[i],c=T.act[top][a];
+    if(!c){const exp=Object.keys(T.act[top]).join(', ');
+      push('ERRO',`Estado ${top} com <code>${a}</code>: célula vazia ⇒ <b>erro sintático</b>. `+(exp?`Aqui só se esperava: <code>${exp}</code>.`:''),'bad');break;}
+    const act=c[0],warn=c.length>1?' <span class="chip bad">conflito na tabela: usando a 1ª ação</span>':'';
+    if(act==='acc'){push('accept','Estado de aceitação com <code>$</code>: a entrada é uma <b>frase válida</b> ✔','good');break;}
+    if(act[0]==='s'){const j=+act.slice(1);stack.push({st:j,sym:a,node:{label:a,kids:[],cls:'term'}});i++;
+      const nx=tk[i];
+      push(act,`<b>shift</b>: empilha <code>${a}</code> e vai para o estado ${j}. Próximo token: <code>${nx}</code>.`+warn);continue;}
+    const k=+act.slice(1)-1,ru=lr.rules[k],n=ru.r.length;
+    const popped=stack.splice(stack.length-n,n);
+    const t2=stack[stack.length-1].st,j=T.gt[t2][ru.l];
+    const node={label:ru.l,kids:n?popped.map(x=>x.node):[{label:'ε',kids:[],cls:'term'}]};
+    if(j==null){push('ERRO','sem desvio (goto)','bad');break;}
+    stack.push({st:j,sym:ru.l,node});
+    push(act,`<b>reduce</b> <code>${ruleText(ru)}</code>: desempilha ${n} símbolo(s)${n?'':' (nenhum, é ε)'}, olha o novo topo (estado ${t2}) e usa o desvio <code>goto(${t2}, ${ru.l}) = ${j}</code>.`+warn);}
+  if(guard>=300)push('…','passos demais, interrompido.','bad');
+  return rows;}
+function simLL(toks){
+  const{g,ll}=LAB,rows=[],tk=[...toks,'$'];
+  const root={label:g.start,kids:[],exp:false};
+  let stack=[{sym:'$'},{sym:g.start,node:root}],i=0,guard=0;
+  const mark=(n,cur)=>{n.cls=n===cur?'cur':n.matched?'term':(g.nt.has(n.label)&&!n.exp?'pend':'');n.kids.forEach(k=>mark(k,cur));};
+  const snap=(act,msg,kind,cur)=>{mark(root,cur);rows.push({stack:[...stack].reverse().map(x=>x.sym).join(' '),input:tk.slice(i).join(' '),act,msg,kind,forest:[dupTree(root)]});};
+  snap('início',`Pilha: <code>$</code> e o símbolo inicial <code>${g.start}</code> no topo. Em cada passo olhe o topo: terminal ⇒ confere com a entrada; não terminal ⇒ consulte M[topo, token].`,'',root);
+  while(guard++<300){
+    const top=stack[stack.length-1],a=tk[i];
+    if(top.sym==='$'){if(a==='$'){snap('accept','Pilha e entrada acabaram juntas: a frase é <b>válida</b> ✔','good');}else snap('ERRO',`Pilha vazia mas ainda sobrou <code>${a}</code> na entrada.`,'bad');break;}
+    if(!g.nt.has(top.sym)){
+      if(top.sym===a){stack.pop();top.node.matched=true;i++;snap('casa',`<b>casa</b>: o topo <code>${a}</code> é igual ao token. Desempilha e avança a entrada.`,'',top.node);continue;}
+      snap('ERRO',`O topo é <code>${top.sym}</code> mas a entrada tem <code>${a}</code> ⇒ <b>erro sintático</b>.`,'bad',top.node);break;}
+    const c=ll.M[top.sym][a];
+    if(!c){const exp=Object.keys(ll.M[top.sym]).join(', ');snap('ERRO',`M[${top.sym}, ${a}] está vazia ⇒ <b>erro sintático</b>. Aqui esperava: <code>${exp||'—'}</code>.`,'bad',top.node);break;}
+    const ru=g.rules[c[0]],warn=c.length>1?' <span class="chip bad">célula com conflito: usando a 1ª produção</span>':'';
+    stack.pop();top.node.exp=true;
+    top.node.kids=ru.r.length?ru.r.map(x=>({label:x,kids:[],exp:false})):[{label:'ε',kids:[],matched:true}];
+    if(ru.r.length)[...top.node.kids].reverse().forEach(k=>stack.push({sym:k.label,node:k}));
+    snap(ruleText(ru),`<b>expandir</b>: M[${top.sym}, ${a}] = <code>${ruleText(ru)}</code>. Troca o topo pelos símbolos da produção (o primeiro fica no topo).`+warn,'',top.node);}
+  if(guard>=300)snap('…','passos demais (recursão à esquerda?), interrompido.','bad');
+  return rows;}
+(function(){
+  const sel=$('#labPre');LAB_PRESETS.forEach(([n],i)=>sel.append(h('option',{value:i},n)));
+  sel.onchange=()=>{const p=LAB_PRESETS[sel.value];$('#labG').value=p[1];$('#labIn').value=p[2];labCompute();};
+  $('#labG').addEventListener('input',labCompute);
+  labSeg=seg($('#labSeg'),[['ff','FIRST / FOLLOW'],['aut','Autômato LR(0)'],['tab','Tabela LR'],['ll','Tabela LL(1)'],['tr','Transformar'],['sim','Simular parser']],'ff',k=>{LAB.tab=k;labRender();});
+  $('#labG').value=LAB_PRESETS[0][1];$('#labIn').value=LAB_PRESETS[0][2];labCompute();
+})();
+
+/* =====================================================
+   LÉXICO: AFD animado
+   ===================================================== */
+(function(){
+  const DF={
+    num:{regex:'[0-9]+ ( "." [0-9]+ )?',
+      states:[{id:'q0',x:70,y:90},{id:'q1',x:220,y:90,fin:1},{id:'q2',x:370,y:90},{id:'q3',x:520,y:90,fin:1}],
+      edges:[['q0','q1','dígito',c=>/\d/.test(c)],['q1','q1','dígito',c=>/\d/.test(c)],['q1','q2','.',c=>c==='.'],['q2','q3','dígito',c=>/\d/.test(c)],['q3','q3','dígito',c=>/\d/.test(c)]],
+      ex:['12.50','3.','.5','007']},
+    id:{regex:'[a-zA-Z_] [a-zA-Z0-9_]*',
+      states:[{id:'q0',x:110,y:90},{id:'q1',x:330,y:90,fin:1}],
+      edges:[['q0','q1','letra ou _',c=>/[A-Za-z_]/.test(c)],['q1','q1','letra, dígito ou _',c=>/\w/.test(c)]],
+      ex:['total_2','3total','_x','a-b']}};
+  let cur='num';
+  function run(src,D){
+    const steps=[];let st='q0',i=0;
+    const snap=(state,edge,pos,msg,kind,end)=>steps.push({state,edge,pos,msg,kind,end});
+    snap('q0',null,0,`Começa no estado <b>q0</b> (inicial). Lê um caractere por vez e segue a seta que combina com ele.`);
+    for(;i<src.length;i++){
+      const c=src[i],e=D.edges.findIndex(x=>x[0]===st&&x[3](c));
+      if(e<0){snap(st,null,i,`Em <b>${st}</b> lendo <code>${c}</code>: <b>não existe seta</b> para esse caractere ⇒ <b>REJEITA</b>.`,'bad',true);return steps;}
+      st=D.edges[e][1];snap(st,e,i+1,`Leu <code>${c}</code> (${D.edges[e][2]}): vai para <b>${st}</b>.`);}
+    const fin=D.states.find(x=>x.id===st).fin;
+    snap(st,null,src.length,fin?`Acabou o texto em <b>${st}</b>, que é <b>final</b> (círculo duplo) ⇒ <b>ACEITA</b> ✔`:`Acabou o texto em <b>${st}</b>, que <b>não é final</b> ⇒ <b>REJEITA</b> (faltou algo).`,fin?'good':'bad',true);
+    return steps;}
+  function svgOf(D,s){
+    const svg=s2('svg',{viewBox:`0 0 ${Math.max(...D.states.map(x=>x.x))+90} 190`,width:Math.max(...D.states.map(x=>x.x))+90,role:'img','aria-label':'AFD'});
+    svg.append(s2('defs',{},s2('marker',{id:'dm',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},s2('path',{d:'M0 0L10 5L0 10z',style:'fill:var(--mute)'}))));
+    const P=Object.fromEntries(D.states.map(x=>[x.id,x]));
+    svg.append(s2('path',{class:'de',d:`M${P.q0.x-52} ${P.q0.y} L${P.q0.x-24} ${P.q0.y}`,'marker-end':'url(#dm)'}));
+    D.edges.forEach(([a,b,l],k)=>{const A=P[a],B=P[b],on=s&&s.edge===k;let d,lx,ly;
+      if(a===b){d=`M${A.x-12} ${A.y-23} C${A.x-30} ${A.y-70} ${A.x+30} ${A.y-70} ${A.x+12} ${A.y-23}`;lx=A.x;ly=A.y-66;}
+      else{d=`M${A.x+24} ${A.y} L${B.x-26} ${B.y}`;lx=(A.x+B.x)/2;ly=A.y-10;}
+      svg.append(s2('path',{class:'de'+(on?' on':''),d,'marker-end':'url(#dm)'}),s2('text',{class:'dl',x:lx,y:ly},l));});
+    D.states.forEach(x=>{const on=s&&s.state===x.id,cl='ds'+(x.fin?' fin':'')+(on?(s.end?(s.kind==='good'?' ok':' bad'):' on'):'');
+      const g=s2('g',{class:cl},s2('circle',{cx:x.x,cy:x.y,r:24}));
+      if(x.fin)g.append(s2('circle',{class:'ring',cx:x.x,cy:x.y,r:30,style:'stroke:var(--line2);stroke-width:1.8;fill:none'}));
+      g.append(s2('text',{x:x.x,y:x.y},x.id));svg.append(g);});
+    return svg;}
+  const s2=s;
+  const stp=stepper(st=>{
+    const src=$('#dfaIn').value,D=DF[cur];
+    return h('div',{},h('div',{class:'svgwrap'},svgOf(D,st)),
+      h('div',{class:'scan'},[...src].map((c,k)=>h('span',{class:k<st.pos?'id':(k===st.pos&&!st.end?'look':'ahead')},c))),
+      h('div',{class:'act '+(st.kind||''),html:st.msg}));},{ms:900});
+  $('#dfaW').append(stp.el);
+  function go(){stp.set(run($('#dfaIn').value,DF[cur]));}
+  seg($('#dfaSeg'),[['num','número'],['id','identificador']],'num',k=>{cur=k;$('#dfaRe').textContent=DF[k].regex;
+    $('#dfaEx').replaceChildren(...DF[k].ex.map(x=>h('button',{class:'btn',onclick:()=>{$('#dfaIn').value=x;go();}},x)));
+    $('#dfaIn').value=DF[k].ex[0];go();});
+  $('#dfaIn').addEventListener('input',go);
+})();
+
+/* =====================================================
+   CÓDIGO → EXECUTÁVEL (gcc) e AOT × interpretador × JIT
+   ===================================================== */
+(function(){
+  const S=[
+    {f:'prog.c',t:null,why:'O ponto de partida: o código que você escreveu.',code:'#include <stdio.h>\n#define N 3\nint main() {\n    printf("%d\\n", N * 2);\n}'},
+    {f:'prog.i',t:'cpp',flag:'gcc -E prog.c -o prog.i',why:'<b>Pré-processador</b>: cola o conteúdo de <code>#include</code> e troca as macros (<code>N</code> vira <code>3</code>). Ainda é texto C.',code:'/* ... centenas de linhas de stdio.h ... */\nextern int printf(const char *, ...);\nint main() {\n    printf("%d\\n", 3 * 2);\n}'},
+    {f:'prog.s',t:'cc1',flag:'gcc -S prog.c',why:'<b>Compilador</b> propriamente dito (todas as fases das aulas: léxico → ... → geração). A saída é <b>assembly</b>, ainda texto legível.',code:'main:\n    push  rbp\n    mov   rbp, rsp\n    mov   esi, 6        ; 3*2 já calculado (otimização)\n    lea   rdi, [.LC0]\n    call  printf        ; endereço ainda desconhecido\n    pop   rbp\n    ret'},
+    {f:'prog.o',t:'as',flag:'gcc -c prog.c',why:'<b>Montador</b>: traduz assembly em <b>bytes</b> (código objeto). Repare no <code>call</code>: o endereço do <code>printf</code> fica <b>zerado</b>, anotado para depois (parece com o <i>backpatching</i>!).',code:'55 48 89 e5 be 06 00 00 00\n48 8d 3d 00 00 00 00   ← endereço do texto: a preencher\ne8 00 00 00 00         ← call printf: a preencher\n5d c3'},
+    {f:'prog',t:'ld',flag:'gcc prog.c -o prog',why:'<b>Ligador</b> (linker): junta <code>prog.o</code> com as bibliotecas (a <code>libc</code>, onde mora o <code>printf</code>) e <b>preenche os endereços</b> que estavam em branco. O resultado é o executável.',code:'e8 5a ff ff ff         ← call printf (agora aponta p/ a libc)\n/* + cabeçalho ELF, seções .text .data, ... */'}];
+  const stp=stepper((st,i)=>h('div',{},
+    h('div',{class:'flow'},S.map((x,k)=>[k?h('span',{class:'tool'+(k===i?' on':'')},x.t):null,h('span',{class:'ar'},k?'→':''),h('span',{class:'file'+(k<=i?' on':'')},x.f)])),
+    h('div',{class:'row'},h('div',{html:`<b>${st.t?'Programa: <code>'+st.t+'</code>':'Entrada'}</b><p>${st.why}</p>${st.flag?'<p class="mute">Para fazer só até aqui no terminal: <code>'+st.flag+'</code></p>':''}`}),
+      h('div',{},h('div',{class:'lbl'},'conteúdo de '+st.f),h('pre',{},st.code)))),{ms:2600});
+  $('#gccW').append(stp.el);stp.set(S);
+
+  /* AOT × interpretador × JIT */
+  const rng=$('#aotN'),W=$('#aotW');
+  const C_AOT=40,R_NAT=1,R_INT=8,K=10,C_JIT=20;
+  function draw(){
+    const N=+rng.value;$('#aotNv').textContent=N;
+    const lanes=[
+      {n:'AOT (gcc)',seg:[['c',C_AOT],['n',N*R_NAT]],note:'compila <b>tudo antes</b>, depois roda rápido',first:C_AOT},
+      {n:'Interpretador (CPython)',seg:[['i',N*R_INT]],note:'traduz e executa <b>linha a linha</b>, toda vez',first:R_INT},
+      {n:'JIT (JVM, V8)',seg:[['i',Math.min(N,K)*R_INT],...(N>K?[['c',C_JIT],['n',(N-K)*R_NAT]]:[])],note:`interpreta; quando um trecho fica <b>quente</b> (${K}+ repetições) compila e acelera`,first:R_INT}];
+    const tot=lanes.map(l=>l.seg.reduce((a,x)=>a+x[1],0)),mx=Math.max(...tot),best=Math.min(...tot);
+    W.replaceChildren(...lanes.map((l,k)=>h('div',{class:'lane'},h('div',{class:'nm'},h('b',{},l.n+(tot[k]===best?' 🏆':'')),h('span',{class:'mute'},`total ≈ ${tot[k]} · 1ª saída em ≈ ${l.first}`)),
+      h('div',{class:'bar'},l.seg.map(([c,v])=>h('i',{class:c,'data-w':v/mx*100,title:{c:'compilar',i:'interpretar',n:'rodar código nativo'}[c]+' ('+v+')'}))),h('div',{class:'mute',html:l.note}))));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>W.querySelectorAll('i[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')));}
+  rng.addEventListener('input',draw);draw();
+})();
+
+/* =====================================================
+   CAÇA-ERROS (Q1 / Q2)
+   ===================================================== */
+(function(){
+  const TY={lex:'léxico',sin:'sintático',sem:'semântico',exe:'execução'};
+  const PROGS={
+    q2:[['int main()',[]],['{',[]],['    int v[4], i, 3total;',[['lex','<code>3total</code>: começa com dígito, então não é identificador; e não é número. Nenhum token casa ⇒ o <b>scanner</b> reclama.']]],
+      ['    for (i = 0; i <= 4; i++',[['sin','falta o <code>)</code>: todos os tokens são válidos, o erro é a <b>ordem</b>; só o parser, com a gramática, percebe.'],['exe','<code>i &lt;= 4</code> deixa <code>i</code> chegar a 4, mas <code>v</code> só tem índices 0 a 3. O compilador C <b>não confere limites</b>: comportamento indefinido em execução. (Só é "o" erro de execução depois de corrigir os outros.)']]],
+      ['    {',[]],['        v[i] = i * 2;',[]],['        k = v[i] + 1;',[['sem','<code>k</code> nunca foi declarada. A estrutura da atribuição está certa; só a <b>tabela de símbolos</b> sabe que falta a declaração.']]],['    }',[]],['    return 0;',[]],['}',[]]],
+    novo:[['int main() {',[]],['    int n = 10, 2x;',[['lex','<code>2x</code>: dígito seguido de letra, nenhum token casa.']]],['    float f = "texto";',[['sem','atribuir uma <b>string</b> a um <code>float</code>: tipos incompatíveis. Os tokens e a ordem estão corretos.']]],
+      ['    if (n > 5 {',[['sin','falta <code>)</code> depois da condição.']]],['        f = f + n;',[]],['    }',[]],['    n = n / (n - 10);',[['exe','com <code>n = 10</code>, o divisor vale 0: <b>divisão por zero em execução</b>. O compilador não calcula valores de variáveis.']]],['    return 0;',[]],['}',[]]]};
+  let cur='q2',flags,checked;
+  const W=$('#huntW');
+  function draw(){
+    const P=PROGS[cur];let right=0,total=0,wrong=0;
+    const rows=P.map(([txt,errs],i)=>{
+      const want=new Set(errs.map(e=>e[0]));
+      const btns=Object.keys(TY).map(t=>{const on=flags[i].has(t);let cl='fl'+(on?' on':'');
+        if(checked){if(on&&want.has(t)){cl='fl ok';right++;}else if(on){cl='fl bad';wrong++;}else if(want.has(t)){cl='fl miss';}}
+        return h('button',{class:cl,onclick:()=>{if(checked)return;on?flags[i].delete(t):flags[i].add(t);draw();}},TY[t]);});
+      total+=want.size;
+      return h('div',{class:'cl'+(flags[i].size?' hl':'')},h('span',{class:'n'},i+1),h('span',{class:'tx'},txt||' '),h('span',{},btns));});
+    W.replaceChildren(h('div',{class:'code'},rows),
+      h('div',{class:'ctrl'},h('button',{class:'btn pri',onclick:()=>{checked=true;draw();}},'conferir'),h('button',{class:'btn',onclick:reset},'recomeçar'),
+        checked?h('span',{class:'chip '+(right===total&&!wrong?'ok':'warn')},`${right} de ${total} erros achados · ${wrong} marcação(ões) errada(s)`):h('span',{class:'mute'},'Clique no tipo de erro de cada linha (uma linha pode ter mais de um).')),
+      checked?h('div',{},P.flatMap(([txt,errs],i)=>errs.map(([t,why])=>h('div',{class:'act'},h('b',{},`Linha ${i+1} · ${TY[t]}: `),h('span',{html:why}))))):null);}
+  function reset(){flags=PROGS[cur].map(()=>new Set());checked=false;draw();}
+  seg($('#huntSeg'),[['q2','Programa 1 (Q2 do simulado)'],['novo','Programa 2']],'q2',k=>{cur=k;reset();});
+})();
+
+/* =====================================================
+   ESCOPO LÉXICO × DINÂMICO (Q4)
+   ===================================================== */
+(function(){
+  let mode='lex';
+  const code=['int x = 5;','int f() { return x; }','int g() { int x = 20; return f() + x; }','// main chama g()'];
+  const steps=[
+    {hl:0,fr:['main'],msg:'Começa em <code>main</code>. A variável global <code>x = 5</code> mora na área estática.'},
+    {hl:3,fr:['main','g'],msg:'<code>main</code> chama <code>g()</code>. O quadro de <code>g</code> ganha <b>seu próprio</b> <code>x = 20</code> (variável local, esconde o global dentro de g).'},
+    {hl:2,fr:['main','g','f'],msg:'<code>g</code> chama <code>f()</code>: novo quadro no topo da pilha. <code>f</code> não tem <code>x</code> próprio.'},
+    {hl:1,fr:['main','g','f'],look:true,msg:null},
+    {hl:2,fr:['main','g'],done:true,msg:null}];
+  const stp=stepper((st)=>{
+    const lex=mode==='lex';
+    let msg=st.msg;
+    if(st.look)msg=lex?'<b>Escopo léxico</b>: o <code>x</code> de <code>f</code> é o que estava <b>visível onde f foi escrita</b> (no texto): o global. Valor <b>5</b>. A pilha de chamadas é ignorada.'
+      :'<b>Escopo dinâmico</b>: procura <code>x</code> subindo a <b>cadeia de chamadas</b>: <code>f</code> não tem; quem chamou foi <code>g</code>, que tem <code>x = 20</code>. Valor <b>20</b>.';
+    if(st.done)msg=lex?'<code>f()</code> devolveu 5. <code>g</code> calcula <code>5 + 20 = <b>25</b></code>. (C usa escopo léxico: imprime 25.)':'<code>f()</code> devolveu 20. <code>g</code> calcula <code>20 + 20 = <b>40</b></code>.';
+    const useG=(st.look||st.done)&&!lex,useGl=(st.look||st.done)&&lex;
+    return h('div',{},h('div',{class:'row'},
+      h('div',{},h('div',{class:'lbl'},'código'),h('div',{class:'code'},code.map((c,i)=>h('div',{class:'cl'+(st.hl===i?' hl':'')},h('span',{class:'tx'},c))))),
+      h('div',{},h('div',{class:'lbl'},'área estática'),h('div',{class:'fr',style:'animation:none;border-color:'+(useGl?'var(--ok)':'var(--line2)')+(useGl?';background:var(--ok-soft)':'')},'x = 5 (global)'),
+        h('div',{class:'lbl'},'pilha de chamadas (topo embaixo)'),h('div',{class:'frames'},st.fr.map((f,i)=>h('div',{class:'fr',style:'animation:none;border-color:'+(f==='g'&&useG?'var(--ok)':'var(--line2)')+(f==='g'&&useG?';background:var(--ok-soft)':'')},f==='main'?'main':f==='g'?'g()   x = 20':'f()   (sem x)'))))),
+      h('div',{class:'act',html:msg}));},{ms:2200});
+  $('#escW').append(stp.el);
+  seg($('#escSeg'),[['lex','escopo léxico'],['din','escopo dinâmico']],'lex',m=>{mode=m;stp.set(steps,stp.el?undefined:0);});
+  stp.set(steps);
+})();
+
+/* =====================================================
+   VÍNCULO ESTÁTICO × DINÂMICO (Q6) — vtable
+   ===================================================== */
+(function(){
+  const code=['A x = new B();','x.f();','x.g();'];
+  const steps=[
+    {hl:-1,msg:'<code>class B extends A</code>: ambas definem <code>f()</code> (de instância) e <code>g()</code> (<code>static</code>).'},
+    {hl:0,x:1,o:1,msg:'<code>A x = new B()</code>: a variável <code>x</code> tem <b>tipo declarado A</b>, mas o objeto criado no heap é <b>de verdade um B</b>. O objeto guarda um ponteiro para a <b>vtable da classe B</b>.'},
+    {hl:1,x:1,o:1,v:'B',m:'f',msg:'<code>x.f()</code> é método de instância ⇒ <b>vínculo dinâmico</b>: em tempo de execução segue <code>x</code> → objeto → vtable de <b>B</b> → <code>B.f</code>. Imprime <b>B.f</b>.'},
+    {hl:2,x:1,s:1,msg:'<code>x.g()</code> é <code>static</code> ⇒ <b>vínculo estático</b>: o <b>compilador</b> olha o <b>tipo declarado</b> de <code>x</code> (A) e já escreve a chamada para <code>A.g</code>. Não passa pela vtable. Imprime <b>A.g</b>.'}];
+  const stp=stepper(st=>h('div',{},h('div',{class:'row'},h('div',{class:'code'},code.map((c,i)=>h('div',{class:'cl'+(st.hl===i?' hl':'')},h('span',{class:'tx'},c)))),h('div',{})),
+    h('div',{class:'vt',style:'margin-top:12px'},
+      h('div',{class:'bx2'+(st.x?' on':'')},h('h4',{},'variável (pilha)'),h('div',{class:'vr'+(st.s?' on':'')},'x : tipo declarado A'),st.s?h('div',{class:'mute'},'(decidido na compilação)'):null),
+      h('div',{class:'bx2'+(st.o?' on':'')},h('h4',{},'objeto (heap)'),h('div',{class:'vr'+(st.v?' on':'')},st.o?'classe real: B':'—'),st.o?h('div',{class:'mute'},'ponteiro → vtable de B'):null),
+      h('div',{class:'bx2'+(st.v?' on':'')},h('h4',{},'vtables'),h('div',{class:'mono'},'A: f → A.f'),h('div',{class:'mono vr'+(st.v?' on':'')},'B: f → B.f'),h('div',{class:'mute'},'g é static: não entra na vtable'))),
+    st.v?h('div',{class:'out',style:'margin-top:10px'},'B.f'):st.s?h('div',{class:'out',style:'margin-top:10px'},'B.f\nA.g'):null,
+    h('div',{class:'act',html:st.msg})),{ms:2600});
+  $('#vtW').append(stp.el);stp.set(steps);
+})();
+
+/* =====================================================
+   AMBIGUIDADE (Q9)
+   ===================================================== */
+(function(){
+  const N=(l,...k)=>({label:l,kids:k}),Tm=l=>({label:l,kids:[],cls:'term'});
+  const E=(...k)=>N('E',...k);
+  const amb=[E(E(Tm('id')),Tm('+'),E(E(Tm('id')),Tm('*'),E(Tm('id')))),E(E(E(Tm('id')),Tm('+'),E(Tm('id'))),Tm('*'),E(Tm('id')))];
+  const F=x=>N('F',Tm(x)),T1=(x)=>N('T',F(x));
+  const fixed=N('E',N('E',T1('id')),Tm('+'),N('T',N('T',F('id')),Tm('*'),F('id')));
+  const W=$('#ambW');
+  seg($('#ambSeg'),[['a','Gramática ambígua'],['f','Gramática corrigida']],'a',k=>{
+    if(k==='a')W.replaceChildren(h('p',{html:'<code>E → E + E | E * E | id</code> &nbsp; Para <code>id + id * id</code> existem <b>duas</b> árvores diferentes ⇒ <b>ambígua</b>:'}),
+      h('div',{class:'row'},h('div',{},h('div',{class:'lbl'},'árvore 1 = id + (id * id)  ✔ precedência certa'),h('div',{class:'svgwrap'},treeSVG(amb[0],{vh:56,minU:44,cls:n=>n.cls||''}))),
+        h('div',{},h('div',{class:'lbl'},'árvore 2 = (id + id) * id  ✘ ignora a precedência'),h('div',{class:'svgwrap'},treeSVG(amb[1],{vh:56,minU:44,cls:n=>n.cls||''})))),
+      h('div',{class:'act bad',html:'Por que é ruim? A árvore decide <b>quem é calculado primeiro</b>. Com a 2ª árvore, <code>2 + 3 * 4</code> daria 20 em vez de 14. E um parser LR bate num conflito <b>shift/reduce</b> (teste no laboratório: preset "Q9").'}));
+    else W.replaceChildren(h('p',{html:'<code>E → E + T | T</code>, <code>T → T * F | F</code>, <code>F → id</code> &nbsp; Uma árvore só:'}),
+      h('div',{class:'svgwrap'},treeSVG(fixed,{vh:56,minU:44,cls:n=>n.cls||''})),
+      h('div',{class:'row'},h('div',{class:'tip',html:'<b>Precedência</b> = nível. O que fica <b>mais fundo</b> na árvore é calculado primeiro. Por isso <code>*</code> mora no nível <code>T</code> (abaixo de <code>E</code> que cuida do <code>+</code>).'}),
+        h('div',{class:'tip',html:'<b>Associatividade</b> = lado da recursão. <code>E → <b>E</b> + T</code> (recursão à <b>esquerda</b>) ⇒ <code>a+b+c</code> = <code>(a+b)+c</code>.'})),
+      h('button',{class:'btn',onclick:()=>labLoad('E -> E + T | T\nT -> T * F | F\nF -> id','id + id * id','tab')},'ver a tabela SLR desta gramática →'));});
+})();
+
+/* =====================================================
+   PÓS-FIXA com pilha (Q16 / Q17 / Q24)
+   ===================================================== */
+(function(){
+  const inp=$('#pfIn'),vals=$('#pfVal'),W=$('#pfW');
+  function run(){
+    let ast;try{ast=parseStmt(inp.value);if(ast.t==='asg')ast=ast.e;}catch(e){W.replaceChildren(h('div',{class:'err'},'⚠ '+e.message));return;}
+    const env={};vals.value.split(/[,\s]+/).forEach(p=>{const m=p.match(/^(\w+)=(-?\d+(?:\.\d+)?)$/);if(m)env[m[1]]=+m[2];});
+    const toks=post(ast),steps=[];let st=[];
+    steps.push({i:-1,st:[],msg:'Regra: <b>operando</b> ⇒ empilha. <b>operador</b> ⇒ desempilha 2, combina, empilha o resultado.'});
+    toks.forEach((t,i)=>{
+      if(/^[+\-*\/]$/.test(t)){const b=st.pop(),a=st.pop();
+        const v=t==='+'?a.v+b.v:t==='-'?a.v-b.v:t==='*'?a.v*b.v:a.v/b.v;
+        st=[...st,{x:`(${a.x} ${t} ${b.x})`,v}];
+        steps.push({i,st:[...st],msg:`<code>${t}</code>: tira <code>${b.x}</code> e <code>${a.x}</code>, calcula <code>${a.v} ${t} ${b.v} = ${+v.toFixed(4)}</code> e empilha o resultado.`});}
+      else{const v=/^\d/.test(t)?+t:(env[t]??NaN);st=[...st,{x:t,v}];
+        steps.push({i,st:[...st],msg:`<code>${t}</code> é operando ⇒ empilha${isNaN(v)?' (defina o valor de '+t+' acima)':' (valor '+v+')'}.`});}});
+    const stp=stepper((s)=>h('div',{},
+      h('div',{class:'lbl'},'pós-fixa (lida da esquerda para a direita)'),h('div',{},toks.map((t,k)=>h('span',{class:'chip'+(k===s.i?' warn':k<s.i?' ok':'')},t))),
+      h('div',{class:'row',style:'margin-top:10px'},h('div',{style:'flex:0 0 200px'},h('div',{class:'lbl'},'pilha (topo em cima)'),
+        h('div',{class:'opstack'},s.st.map(x=>h('div',{},x.x.length>14?'…'+x.x.slice(-12):x.x,' = ',+(x.v||0).toFixed(3))))),
+        h('div',{},h('div',{class:'act',html:s.msg}))),
+      s.i===toks.length-1?h('div',{class:'act good',html:`Sobrou <b>um</b> item: o resultado, <code>${s.st[0].x}</code> = <b>${+(s.st[0].v).toFixed(4)}</b>. (Se sobrar mais de um, ou faltar operando, a pós-fixa estava malformada.)`}):null),{ms:1100});
+    W.replaceChildren(h('p',{html:'Pós-fixa gerada: <code>'+toks.join(' ')+'</code>'}),stp.el);stp.set(steps);}
+  [inp,vals].forEach(x=>x.addEventListener('input',run));run();
+})();
+
+/* =====================================================
+   JVM / JASMIN: gerador + simulador
+   ===================================================== */
+const JVM_PRESETS=[
+  ['Q7 · r = (a + b) * 2 - c','r = (a + b) * 2 - c;','a b c r','a=1, b=2, c=3'],
+  ['println((a + 10) * 2 + c)','println((a + 10) * 2 + c);','a b c','a=2, c=5, b=0'],
+  ['if com && (curto-circuito)','if (a > 0 && b > 0) println(a + b); else println(0);','a b c','a=2, b=3'],
+  ['if com ||','if (a > 0 || b > 0) println(1); else println(2);','a b c','a=0, b=3'],
+  ['if com negação','if (!(a == b)) println(a - b);','a b c','a=7, b=3'],
+  ['while','while (a < 5) { println(a); a = a + 2; }','a b c','a=0']];
+function jvmGen(prog,slotNames){
+  const code=[],names=[...slotNames];let lab=0;
+  const slot=n=>{let i=names.indexOf(n);if(i<0){names.push(n);i=names.length-1;}return i+1;};
+  const E=(op,x,cm)=>code.push({op,x,cm}),LB=l=>code.push({label:l}),NL=()=>'L'+(++lab);
+  const CMP={'<':'lt','>':'gt','<=':'le','>=':'ge','==':'eq','!=':'ne'},INV={lt:'ge',ge:'lt',gt:'le',le:'gt',eq:'ne',ne:'eq'};
+  const ARI={'+':'iadd','-':'isub','*':'imul','/':'idiv','%':'irem'};
+  function expr(e){
+    if(e.t==='num'){const v=+e.v;
+      if(v>=-1&&v<=5)E(v<0?'iconst_m1':'iconst_'+v,null,String(v));
+      else if(v<=127)E('bipush',v);else if(v<=32767)E('sipush',v);else E('ldc',v);}
+    else if(e.t==='id')E('iload',slot(e.name),e.name);
+    else{expr(e.l);expr(e.r);E(ARI[e.op]);}}
+  function jump(c,target,ifTrue){
+    if(c.t==='rel'){let cmp=CMP[c.op];if(!ifTrue)cmp=INV[cmp];
+      expr(c.l);
+      if(c.r.t==='num'&&c.r.v==='0')E('if'+cmp,target);else{expr(c.r);E('if_icmp'+cmp,target);}}
+    else if(c.t==='not')jump(c.c,target,!ifTrue);
+    else if(c.t==='and'){
+      if(!ifTrue){jump(c.l,target,false);jump(c.r,target,false);}
+      else{const skip=NL();jump(c.l,skip,false);jump(c.r,target,true);LB(skip);}}
+    else{ // or
+      if(ifTrue){jump(c.l,target,true);jump(c.r,target,true);}
+      else{const skip=NL();jump(c.l,skip,true);jump(c.r,target,false);LB(skip);}}}
+  function stmt(s){
+    if(s.t==='block')s.list.forEach(stmt);
+    else if(s.t==='asg'){expr(s.e);E('istore',slot(s.name),s.name);}
+    else if(s.t==='print'){E('getstatic');expr(s.e);E('println');}
+    else if(s.t==='if'){const le=NL(),lend=s.b?NL():null;jump(s.c,le,false);stmt(s.a);
+      if(s.b){E('goto',lend);LB(le);stmt(s.b);LB(lend);}else LB(le);}
+    else{const lt=NL(),lx=NL();LB(lt);jump(s.c,lx,false);stmt(s.body);E('goto',lt);LB(lx);}}
+  stmt(prog);E('return');
+  /* renomeia rótulos pela ordem em que aparecem definidos */
+  const ren={};let k=0;code.forEach(i=>{if(i.label&&!ren[i.label])ren[i.label]='L'+(++k);});
+  code.forEach(i=>{if(i.label)i.label=ren[i.label];else if(/^(if|goto)/.test(i.op))i.x=ren[i.x];});
+  /* profundidade da pilha */
+  const D={iload:1,iconst:1,bipush:1,sipush:1,ldc:1,getstatic:1,istore:-1,iadd:-1,isub:-1,imul:-1,idiv:-1,irem:-1,println:-2,goto:0,return:0};
+  let d=0,mx=0;
+  code.forEach(i=>{if(i.label){i.d=d;return;}
+    const o=i.op;let dl=o.startsWith('iconst')?1:o.startsWith('if_icmp')?-2:o.startsWith('if')?-1:D[o]??0;
+    d+=dl;i.d=d;mx=Math.max(mx,d);if(o==='goto')d=0;});
+  return{code,names,maxStack:mx,locals:names.length+1};}
+function jvmText(i){
+  if(i.label)return i.label+':';
+  const o=i.op;
+  if(o==='iload'||o==='istore')return i.x<=3?`${o}_${i.x}`:`${o} ${i.x}`;
+  if(o==='getstatic')return 'getstatic java/lang/System/out Ljava/io/PrintStream;';
+  if(o==='println')return 'invokevirtual java/io/PrintStream/println(I)V';
+  if(i.x!=null)return `${o} ${i.x}`;return o;}
+function jvmRun(g,init){
+  const L=[];L[0]='args';g.names.forEach((n,k)=>L[k+1]=init[n]??0);
+  const lbl={};g.code.forEach((i,k)=>{if(i.label)lbl[i.label]=k;});
+  const st=[],out=[],steps=[],written=new Set();let pc=0,n=0;
+  const snap=(k,msg,kind)=>steps.push({k,stack:[...st],L:[...L],out:[...out],w:new Set(written),msg,kind});
+  snap(-1,'Bandeja (pilha de operandos) vazia, variáveis com os valores iniciais. Aperte ▶: executa a instrução seguinte.');
+  const names=['args',...g.names];
+  while(pc<g.code.length&&n++<500){
+    const i=g.code[pc];if(i.label){pc++;continue;}
+    const o=i.op;let msg,next=pc+1;written.clear();
+    if(o==='iload'){st.push(L[i.x]);msg=`empilha o valor de <code>${names[i.x]}</code> (slot ${i.x}) = <b>${L[i.x]}</b>.`;}
+    else if(o.startsWith('iconst')||o==='bipush'||o==='sipush'||o==='ldc'){const v=o==='iconst_m1'?-1:o.startsWith('iconst')?+o.slice(7):+i.x;st.push(v);msg=`empilha a constante <b>${v}</b>.`;}
+    else if(o==='istore'){const v=st.pop();L[i.x]=v;written.add(i.x);msg=`tira o topo (<b>${v}</b>) e guarda em <code>${names[i.x]}</code> (slot ${i.x}).`;}
+    else if(ARI_OPS[o]){const b=st.pop(),a=st.pop();
+      if(o==='idiv'&&b===0){snap(pc,'<b>ArithmeticException: / by zero</b> (erro de execução).','bad');return steps;}
+      const v=ARI_OPS[o](a,b);st.push(v);msg=`tira ${b} e ${a}, calcula <code>${a} ${ARI_SYM[o]} ${b} = ${v}</code> e empilha.`;}
+    else if(o==='getstatic'){st.push('out');msg='empilha a referência a <code>System.out</code>. Ela vai <b>antes</b> do argumento.';}
+    else if(o==='println'){const v=st.pop();st.pop();out.push(String(v));msg=`tira o argumento (<b>${v}</b>) e o <code>System.out</code> e imprime.`;}
+    else if(o==='goto'){next=lbl[i.x];msg=`desvio incondicional para <code>${i.x}</code>.`;}
+    else if(o==='return'){msg='fim do método.';next=g.code.length;}
+    else{const cmp=o.replace('if_icmp','').replace('if','');let a,b;
+      if(o.startsWith('if_icmp')){b=st.pop();a=st.pop();}else{a=st.pop();b=0;}
+      const t={lt:a<b,ge:a>=b,gt:a>b,le:a<=b,eq:a===b,ne:a!==b}[cmp],sym={lt:'<',ge:'>=',gt:'>',le:'<=',eq:'==',ne:'!='}[cmp];
+      if(t)next=lbl[i.x];
+      msg=`tira ${o.startsWith('if_icmp')?`${b} e ${a}`:a} e testa <code>${a} ${sym} ${b}</code>: <b>${t?'verdadeiro ⇒ PULA para '+i.x:'falso ⇒ segue para a próxima'}</b>.`;}
+    snap(pc,`<code>${jvmText(i)}</code>: ${msg}`,o==='return'?'good':'');
+    pc=next;}
+  if(n>=500)steps.push({...steps[steps.length-1],msg:'Muitos passos: execução interrompida (laço longo).',kind:'bad'});
+  return steps;}
+const ARI_OPS={iadd:(a,b)=>a+b,isub:(a,b)=>a-b,imul:(a,b)=>a*b,idiv:(a,b)=>Math.trunc(a/b),irem:(a,b)=>a%b},ARI_SYM={iadd:'+',isub:'-',imul:'*',idiv:'/',irem:'%'};
+(function(){
+  const src=$('#jvSrc'),slots=$('#jvSlots'),vals=$('#jvVals'),W=$('#jvW'),sel=$('#jvPre');
+  JVM_PRESETS.forEach(([n],i)=>sel.append(h('option',{value:i},n)));
+  sel.onchange=()=>{const p=JVM_PRESETS[sel.value];src.value=p[1];slots.value=p[2];vals.value=p[3];run();};
+  function run(){
+    let prog;try{prog=langParse(src.value);}catch(e){W.replaceChildren(h('div',{class:'err'},'⚠ '+e.message));return;}
+    const names=slots.value.trim().split(/[\s,]+/).filter(Boolean);
+    const g=jvmGen(prog,names);
+    const init={};vals.value.split(/[,\s]+/).forEach(p=>{const m=p.match(/^(\w+)=(-?\d+)$/);if(m)init[m[1]]=+m[2];});
+    const steps=jvmRun(g,init);
+    const full=['.class public Main','.super java/lang/Object','','.method public static main([Ljava/lang/String;)V',`    .limit stack ${Math.max(g.maxStack,1)}`,`    .limit locals ${g.locals}`,...g.code.map(i=>i.label?i.label+':':'    '+jvmText(i)),'.end method'].join('\n');
+    const stp=stepper(st=>{
+      const lst=h('div',{class:'code'},g.code.map((i,k)=>i.label?h('div',{class:'cl',style:'padding-top:1px;padding-bottom:1px'},h('span',{class:'tx',style:'color:var(--warn);font-weight:700'},i.label+':'))
+        :h('div',{class:'cl'+(k===st.k?' hl':'')},h('span',{class:'tx'},jvmText(i),i.cm?h('span',{class:'mute'},'   ; '+i.cm):null),h('span',{class:'mini',title:'profundidade da pilha depois desta instrução'},'pilha '+i.d))));
+      return h('div',{},h('div',{class:'row'},
+        h('div',{style:'flex:1.4 1 360px'},h('div',{class:'lbl'},'código gerado (a linha marcada acabou de executar) · o selo mostra a profundidade da pilha'),lst),
+        h('div',{style:'flex:1 1 240px'},h('div',{class:'lbl'},'pilha de operandos (topo em cima)'),
+          h('div',{class:'opstack',style:'flex-direction:column-reverse'},st.stack.map(v=>h('div',{},String(v)))),
+          h('div',{class:'lbl'},'variáveis locais (slot)'),
+          h('div',{class:'locals'},st.L.map((v,k)=>h('div',{class:st.w.has(k)?'w':''},h('small',{},k+' '+(k?['',...g.names][k]:'args')),k?String(v):'—'))),
+          h('div',{class:'lbl'},'saída'),h('div',{class:'out'},st.out.join('\n')||' ')),
+        ),h('div',{class:'act '+(st.kind||''),html:st.msg}));},{ms:900});
+    W.replaceChildren(
+      h('div',{class:'ctrl'},h('span',{class:'chip'},'.limit stack '+Math.max(g.maxStack,1)),h('span',{class:'chip'},'.limit locals '+g.locals),
+        h('span',{class:'mute',html:'slots: <code>args=0</code> '+g.names.map((n,i)=>`<code>${n}=${i+1}</code>`).join(' ')})),
+      stp.el,
+      h('details',{class:'rv'},h('summary',{},'ver o arquivo Jasmin completo (.j)'),h('pre',{},full)));
+    stp.set(steps);}
+  [src,slots,vals].forEach(x=>x.addEventListener('input',run));run();
+})();
+function jvmLoad(i){const p=JVM_PRESETS[i];$('#jvSrc').value=p[1];$('#jvSlots').value=p[2];$('#jvVals').value=p[3];$('#jvPre').value=i;$('#jvSrc').dispatchEvent(new Event('input'));goSec('jvm');}
+
+/* =====================================================
+   PRATIQUE: questões do simulado P1
+   ===================================================== */
+(function(){
+  const T=(head,rows)=>`<div class="tbl"><table class="gt"><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td class="l">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const ex=[
+  {title:'Q1 · Do código ao executável',pts:6,
+   stmt:'<b>a)</b> Liste as etapas para transformar <code>prog.c</code> em executável. Para cada uma, dê o programa responsável e o arquivo de saída.<br><b>b)</b> Diferencie compilação <b>AOT</b>, <b>interpretação</b> e <b>JIT</b>. Dê um exemplo de cada.',
+   hints:['São 4 etapas e 4 programas. Pense na ordem: primeiro o texto é expandido, depois vira assembly, depois bytes, e por fim é ligado com as bibliotecas.','Para o item b, pergunte: <i>traduz tudo antes ou durante</i> a execução? E traduz para código de <b>máquina</b> ou só executa direto?'],
+   tools:[{label:'▶ ver a linha de montagem',go:()=>goSec('exe')}],
+   sol:T(['Etapa','Programa','Entrada → saída'],[['Pré-processamento','<code>cpp</code>','<code>prog.c</code> → <code>prog.i</code> (expande <code>#include</code> e macros)'],['Compilação','<code>cc1</code>','<code>prog.i</code> → <code>prog.s</code> (assembly)'],['Montagem','<code>as</code>','<code>prog.s</code> → <code>prog.o</code> (código objeto)'],['Ligação','<code>ld</code>','<code>prog.o</code> + bibliotecas → <code>prog</code> (executável)']])+'<p><b>AOT:</b> traduz tudo para código de máquina <b>antes</b> de executar (gcc). <b>Interpretação:</b> lê e executa instrução a instrução <b>durante</b> a execução, sem gerar executável (CPython, shell). <b>JIT:</b> traduz bytecode para nativo <b>durante</b> a execução, só os trechos muito usados (JVM HotSpot, V8).</p>'},
+  {title:'Q2 · Classificação de erros',pts:8,
+   stmt:'<pre>int main()\n{\n    int v[4], i, 3total;\n    for (i = 0; i &lt;= 4; i++\n    {\n        v[i] = i * 2;\n        k = v[i] + 1;\n    }\n    return 0;\n}</pre>Aponte <b>um erro de cada tipo</b> (léxico, sintático, semântico, execução). Justifique dizendo <b>qual fase</b> detecta e por que as anteriores não conseguem.',
+   hints:['Use o truque: (1) um token isolado já está errado? (2) a ordem dos tokens viola a gramática? (3) os tipos/declarações fazem sentido? (4) só rodando se descobre?','O erro de execução só vale "depois de corrigir os outros": simule o laço com o vetor de 4 posições (índices 0 a 3).'],
+   tools:[{label:'▶ caça-erros (Programa 1)',go:()=>goSec('fases')}],
+   sol:T(['Tipo','Onde','Por que as anteriores não pegam'],[['Léxico','<code>3total</code>','nenhum token casa: não é número nem identificador'],['Sintático','<code>for (...; i++</code> sem <code>)</code>','tokens válidos; o erro é a ordem, só o parser vê'],['Semântico','<code>k = ...</code>','<code>k</code> não declarada; só a tabela de símbolos sabe'],['Execução','<code>i &lt;= 4</code> com <code>v[4]</code>','C não confere limites: <code>v[4]</code> está fora de 0..3']])},
+  {title:'Q3 · Memória',pts:8,
+   stmt:'<pre>int g = 10;\nint f(int a) {\n    static int s = 0;\n    int l = a + g;\n    s += l;\n    return s;\n}\nint main() {\n    int *p = malloc(sizeof(int));\n    *p = f(1);\n    *p += f(2);\n    printf("%d", *p);\n    free(p);\n}</pre><b>a)</b> Área de memória e escopo de <code>g, a, s, l, p, *p</code>. <b>b)</b> Saída e valor de <code>s</code> a cada chamada. <b>c)</b> Escopo × tempo de vida.',
+   hints:['Pergunta-chave: <b>quem aloca e quem libera?</b> compilador ⇒ estática; chamada de função ⇒ pilha; <code>malloc</code> ⇒ heap.','<code>p</code> é o <i>ponteiro</i> (pilha). O <code>int</code> para onde ele aponta, <code>*p</code>, está no heap.','<code>s</code> é <code>static</code>: inicia uma vez só e <b>lembra</b> o valor entre as chamadas.'],
+   tools:[{label:'▶ ver a memória rodando',go:()=>goSec('memoria')}],
+   sol:T(['Item','Área','Escopo'],[['g','estática','global'],['a','pilha','local'],['s','estática','local'],['l','pilha','local'],['p','pilha (o ponteiro)','local'],['*p','heap','— (objeto, não nome)']])+'<p><b>b)</b> <code>f(1)</code>: l=11, s=0+11=11 ⇒ retorna 11 ⇒ <code>*p=11</code>. <code>f(2)</code>: l=12, s=11+12=23 ⇒ <code>*p=11+23=<b>34</b></code>. Saída: <b>34</b>.</p><p><b>c)</b> Escopo = onde o nome é <b>visível</b> (decidido pelo texto). Tempo de vida = <b>quando o objeto existe</b>. <code>s</code> só é visível em <code>f</code>, mas existe o programa inteiro.</p>'},
+  {title:'Q4 · Escopo léxico × dinâmico',pts:6,
+   stmt:'<pre>int x = 5;\nint f() { return x; }\nint g() { int x = 20; return f() + x; }\n// main chama g()</pre><b>a)</b> Valor de <code>g()</code> com escopo léxico e com dinâmico. <b>b)</b> Qual C usa? Cite uma linguagem com escopo dinâmico.',
+   hints:['Léxico: onde <code>f</code> foi <b>escrita</b>, que <code>x</code> ela enxerga? Dinâmico: quem <b>chamou</b> <code>f</code>?'],
+   tools:[{label:'▶ animar os dois escopos',go:()=>goSec('memoria')}],
+   sol:'<p><b>Léxico:</b> <code>f</code> vê o <code>x</code> global (5) ⇒ <code>5 + 20 = <b>25</b></code>. <b>Dinâmico:</b> <code>f</code> usa o <code>x</code> mais recente na cadeia de chamadas, o de <code>g</code> (20) ⇒ <code>20 + 20 = <b>40</b></code>.</p><p><b>b)</b> C usa escopo <b>léxico</b>. Dinâmico: LISP original (1.5), Emacs Lisp antigo, Bash, Perl 4 (<code>local</code>).</p>'},
+  {title:'Q5 · Passagem de parâmetros em Java',pts:6,
+   stmt:'<pre>static void m(int a, int[] v, StringBuilder sb) {\n    a = a + 1;\n    v[0] = 99;\n    v = new int[]{7};\n    sb.append("x");\n    sb = new StringBuilder("novo");\n}\n// main: a=1; v={0}; sb="s"; m(a, v, sb);\nSystem.out.println(a + " " + v[0] + " " + sb);</pre><b>a)</b> Saída, linha a linha. <b>b)</b> Valor ou referência?',
+   hints:['Teste mental para cada linha: estou mexendo <b>dentro</b> do objeto (o chamador vê) ou <b>trocando</b> o parâmetro para apontar para outro (o chamador não vê)?'],
+   tools:[{label:'▶ animar passagem por valor',go:()=>goSec('java')}],
+   sol:T(['Linha','Efeito no chamador'],[['<code>a = a + 1</code>','nenhum (cópia de um int)'],['<code>v[0] = 99</code>','<b>afeta</b> (mesmo array)'],['<code>v = new int[]{7}</code>','nenhum (troca só a cópia da referência)'],['<code>sb.append("x")</code>','<b>afeta</b> (mesmo objeto)'],['<code>sb = new StringBuilder("novo")</code>','nenhum']])+'<p>Saída: <b><code>1 99 sx</code></b>. <b>b)</b> Java é <b>sempre por valor</b>; para objetos o valor copiado é a <b>referência</b>.</p>'},
+  {title:'Q6 · Vínculo estático × dinâmico',pts:6,
+   stmt:'<pre>class A { void f(){print("A.f");} static void g(){print("A.g");} }\nclass B extends A { void f(){print("B.f");} static void g(){print("B.g");} }\nA x = new B();\nx.f();\nx.g();</pre><b>a)</b> O que cada chamada imprime? <b>b)</b> Qual usa vínculo dinâmico e o que decide o método em cada caso?',
+   hints:['<code>f</code> é de instância e foi sobrescrita; <code>g</code> é <code>static</code>. Quem decide: o <b>objeto real</b> ou o <b>tipo declarado</b>?'],
+   tools:[{label:'▶ ver a vtable',go:()=>goSec('java')}],
+   sol:'<p><b>a)</b> <code>x.f()</code> imprime <b>B.f</b>; <code>x.g()</code> imprime <b>A.g</b>.</p><p><b>b)</b> <code>x.f()</code> usa vínculo <b>dinâmico</b>: o método vem do <b>objeto real</b> (B) em tempo de execução (vtable). <code>x.g()</code> é <code>static</code>: vínculo <b>estático</b>, decidido na compilação pelo <b>tipo declarado</b> (A). Métodos static são <i>ocultados</i>, não sobrescritos.</p>'},
+  {title:'Q7 · Assembly da JVM (Jasmin)',pts:8,
+   stmt:'Slots: <code>args</code>=0, <code>a</code>=1, <code>b</code>=2, <code>c</code>=3, <code>r</code>=4. Escreva em Jasmin: <pre>r = (a + b) * 2 - c;</pre>Indique <code>.limit stack</code> e <code>.limit locals</code> e a profundidade da pilha a cada instrução.',
+   hints:['Escreva a pós-fixa primeiro: <code>a b + 2 * c - </code> e depois guarde com <code>istore</code>.','Para o <code>.limit stack</code> conte quantos itens há na bandeja depois de cada instrução; o máximo é a resposta. <code>istore_4</code> não existe: use <code>istore 4</code>.'],
+   tools:[{label:'▶ gerar e simular',go:()=>jvmLoad(0)}],
+   sol:'<pre>.limit stack 2\n.limit locals 5\niload_1      ; a            (1)\niload_2      ; a b          (2)\niadd         ; a+b          (1)\niconst_2     ; a+b 2        (2)\nimul         ; (a+b)*2      (1)\niload_3      ; (a+b)*2 c    (2)\nisub         ; resultado    (1)\nistore 4     ; r = topo     (0)</pre>'},
+  {title:'Q8 · Análise léxica',pts:10,
+   stmt:'Número = um ou mais dígitos, opcionalmente seguidos de <code>.</code> e um ou mais dígitos. Identificador = letra ou <code>_</code>, seguido de letras, dígitos ou <code>_</code>.<br><b>a)</b> Regexes. <b>b)</b> AFD do número. <b>c)</b> O AFD aceita <code>12.50</code>? <code>3.</code>? <code>.5</code>?',
+   hints:['Regex do número: a parte fracionária é <i>opcional</i> e o ponto <b>obriga</b> pelo menos um dígito depois.','No AFD: q0 –dígito→ q1 (final, laço em dígito) –<code>.</code>→ q2 (não final!) –dígito→ q3 (final, laço).'],
+   tools:[{label:'▶ testar no AFD animado',go:()=>goSec('lexico')}],
+   sol:'<p><b>a)</b> <code>numero = [0-9]+ ( "." [0-9]+ )?</code> &nbsp; <code>id = [a-zA-Z_] [a-zA-Z0-9_]*</code></p><p><b>b)</b> Estados: <code>q0</code> inicial; <code>q1</code> final; <code>q2</code> (depois do ponto, não final); <code>q3</code> final. Transições: q0–dig→q1; q1–dig→q1; q1–<code>.</code>→q2; q2–dig→q3; q3–dig→q3.</p><p><b>c)</b> <code>12.50</code>: termina em q3 (final) ⇒ <b>aceita</b>. <code>3.</code>: termina em q2 ⇒ <b>rejeita</b>. <code>.5</code>: de q0 não há seta para <code>.</code> ⇒ <b>rejeita</b>.</p>'},
+  {title:'Q9 · Gramática ambígua',pts:8,
+   stmt:'<code>E → E + E | E * E | id</code><br><b>a)</b> Mostre que é ambígua (duas árvores para <code>id + id * id</code>). <b>b)</b> Reescreva sem ambiguidade com <code>*</code> de maior precedência, ambos associativos à esquerda. <b>c)</b> Qual árvore do item (a) o item (b) preserva?',
+   hints:['Numa árvore a raiz é <code>+</code>; na outra a raiz é <code>*</code>.','Maior precedência = mais fundo na árvore: crie um nível para <code>*</code> (<code>T</code>) abaixo do nível do <code>+</code> (<code>E</code>). Associatividade à esquerda = recursão à esquerda.'],
+   tools:[{label:'▶ ver as duas árvores',go:()=>goSec('parsing')},{label:'conflito no SLR',go:()=>labLoad('E -> E + E | E * E | id','id + id * id','tab')}],
+   sol:'<p><b>a)</b> Árvore 1: <code>id + (id * id)</code>; árvore 2: <code>(id + id) * id</code>. Duas árvores para a mesma frase ⇒ <b>ambígua</b>.</p><pre>E → E + T | T\nT → T * F | F\nF → id</pre><p><b>c)</b> Preserva a <b>árvore 1</b>, a que respeita a precedência de <code>*</code> sobre <code>+</code>.</p>'},
+  {title:'Q10 · SLR(1)',pts:14,
+   stmt:'<pre>0: S\' → S\n1: S  → a S b\n2: S  → c</pre><b>a)</b> Conjuntos de itens LR(0) (I0…I5). <b>b)</b> FOLLOW(S). <b>c)</b> Tabela SLR(1). <b>d)</b> Simule a entrada <code>a c b $</code>.',
+   hints:['Estado 0 = fecho de <code>S\'→•S</code>. Depois, para cada símbolo logo após o •, faça goto: avance o • e feche. Reaproveite estados iguais.','FOLLOW(S): <code>$</code> (símbolo inicial) e <code>b</code> (em <code>S → a S b</code>).','Preencha: goto em terminal = shift; em não terminal = coluna de desvio; item completo = reduce <b>só nas colunas de FOLLOW</b>.'],
+   tools:[{label:'▶ construir o autômato',go:()=>labLoad('S -> a S b | c','a c b','aut')},{label:'tabela',go:()=>labLoad('S -> a S b | c','a c b','tab')},{label:'simular a c b',go:()=>labLoad('S -> a S b | c','a c b','sim')}],
+   sol:T(['Estado','Itens'],[['I0','S\'→•S, S→•aSb, S→•c'],['I1 = goto(I0,S)','S\'→S•'],['I2 = goto(I0,a) = goto(I2,a)','S→a•Sb, S→•aSb, S→•c'],['I3 = goto(I0,c) = goto(I2,c)','S→c•'],['I4 = goto(I2,S)','S→aS•b'],['I5 = goto(I4,b)','S→aSb•']])+'<p><b>FOLLOW(S) = { $, b }</b></p>'+T(['est.','a','b','c','$','S'],[['0','s2','','s3','','1'],['1','','','','acc',''],['2','s2','','s3','','4'],['3','','r2','','r2',''],['4','','s5','','',''],['5','','r1','','r1','']])+'<p><b>d)</b> <code>0 | a c b $ → s2 → s3 → r2 (S→c), goto(2,S)=4 → s5 → r1 (S→aSb), goto(0,S)=1 → aceita</code></p>'},
+  {title:'Q11 · LL(1)',pts:14,
+   stmt:'<pre>C → if B then C else C | if B then C | x\nB → b</pre><b>a)</b> Serve direto para LL(1)? <b>b)</b> Fatoração à esquerda. <b>c)</b> FIRST e FOLLOW da nova gramática. <b>d)</b> Tabela LL(1): é LL(1)?',
+   hints:['As duas primeiras alternativas começam igual (<code>if B then C</code>): com <code>if</code> na entrada, qual escolher? Isso pede fatoração.','Fatorando: <code>C → if B then C C\'</code> e <code>C\' → else C | ε</code>.','<code>else</code> está em FOLLOW(C\') e <code>C\'→ε</code> vai nas colunas de FOLLOW. Veja quantas produções caem em M[C\', else].'],
+   tools:[{label:'▶ transformar',go:()=>labLoad('C -> if B then C else C | if B then C | x\nB -> b','if b then x else x','tr')},{label:'FIRST/FOLLOW',go:()=>labLoad("C -> if B then C C'\nC' -> else C | eps\nB -> b",'if b then x else x','ff')},{label:'tabela LL(1)',go:()=>labLoad("C -> if B then C C'\nC' -> else C | eps\nB -> b",'if b then x else x','ll')}],
+   sol:'<p><b>a)</b> <b>Não</b>: prefixo comum <code>if B then C</code>.</p><pre>C  → if B then C C\' | x\nC\' → else C | ε\nB  → b</pre>'+T(['','FIRST','FOLLOW'],[['C','{ if, x }','{ else, $ }'],['C\'','{ else, ε }','{ else, $ }'],['B','{ b }','{ then }']])+'<p><b>d)</b> A célula <b>M[C\', else]</b> recebe <code>C\'→else C</code> <b>e</b> <code>C\'→ε</code> ⇒ <b>não é LL(1)</b>. Causa: a gramática é <b>ambígua</b> (<i>dangling else</i>). Resolução usual: escolher <code>C\'→else C</code> (casa com o <code>if</code> mais próximo).</p>'},
+  {title:'Q12 · Família LR',pts:6,
+   stmt:'<b>a)</b> Como LR(0), SLR(1) e LALR(1) decidem uma <b>redução</b>? <b>b)</b> Ordene por poder LR(0), SLR(1), LALR(1), LR(1) e diga o que o LALR faz com os estados do LR(1).',
+   hints:['A diferença é só <b>quando permitir reduzir</b>: sempre? só se o próximo token está em FOLLOW? só se está no lookahead específico do estado?'],
+   tools:[{label:'LR(0) × SLR no laboratório',go:()=>labLoad('E -> T + E | T\nT -> id','id + id','tab')}],
+   sol:'<p><b>LR(0):</b> reduz sempre que há item completo, sem olhar a entrada. <b>SLR(1):</b> reduz <code>A→α</code> só se o próximo símbolo está em <b>FOLLOW(A)</b>. <b>LALR(1):</b> usa o <b>lookahead específico do estado</b> (como o LR(1)).</p><p><b>b)</b> <b>LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1)</b>. O LALR parte do autômato LR(1) e <b>mescla estados com o mesmo núcleo</b> (mesmos itens LR(0)), unindo os lookaheads: tabela do tamanho da SLR, poder quase de LR(1). A mescla pode criar conflitos reduce/reduce que o LR(1) não tem.</p>'}];
+  $('#exP1').append(ex.map(exercise));
+})();
+
+initNav('📘 Compiladores · P1','inicio');
+</script>
+</body>
+</html>

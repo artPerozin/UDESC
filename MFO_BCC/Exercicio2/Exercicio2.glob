@@ -1,0 +1,298 @@
+DIGEST 81ab6e2f9a815709ef93bc0f0f15c3c5
+FExercicio2
+R16:29 Coq.Lists.List <> <> lib
+R39:51 Coq.Lists.List ListNotations <> mod
+def 64:67 <> fold
+binder 70:70 <> X:1
+binder 72:72 <> Y:2
+R86:87 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R85:85 Exercicio2 <> X:1 var
+R89:90 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R88:88 Exercicio2 <> Y:2 var
+R91:91 Exercicio2 <> Y:2 var
+binder 82:82 <> f:3
+R98:101 Coq.Init.Datatypes <> list ind
+R103:103 Exercicio2 <> X:1 var
+binder 95:95 <> l:4
+R110:110 Exercicio2 <> Y:2 var
+binder 107:107 <> b:5
+R140:140 Exercicio2 <> Y:2 var
+R153:153 Exercicio2 <> l:4 var
+R164:166 Coq.Init.Datatypes <> nil constr
+R171:171 Exercicio2 <> b:5 var
+R178:181 Coq.Init.Datatypes <> ::list_scope:x_'::'_x not
+R187:187 Exercicio2 <> f:3 var
+R192:195 Exercicio2 <> fold:6 def
+R201:201 Exercicio2 <> b:5 var
+R197:197 Exercicio2 <> f:3 var
+prf 218:227 <> app_length
+binder 239:239 <> X:8
+R256:259 Coq.Init.Datatypes <> list ind
+R261:261 Exercicio2 <> X:8 var
+binder 248:249 <> l1:9
+binder 251:252 <> l2:10
+R284:286 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R267:272 Coq.Init.Datatypes <> length def
+R277:280 Coq.Init.Datatypes <> ::list_scope:x_'++'_x not
+R275:276 Exercicio2 <> l1:9 var
+R281:282 Exercicio2 <> l2:10 var
+R296:298 Coq.Init.Peano <> ::nat_scope:x_'+'_x not
+R287:292 Coq.Init.Datatypes <> length def
+R294:295 Exercicio2 <> l1:9 var
+R299:304 Coq.Init.Datatypes <> length def
+R306:307 Exercicio2 <> l2:10 var
+prf 432:444 <> rev_app_distr
+binder 454:454 <> X:11
+R465:468 Coq.Init.Datatypes <> list ind
+R470:470 Exercicio2 <> X:11 var
+binder 457:458 <> l1:12
+binder 460:461 <> l2:13
+R490:492 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R476:478 Coq.Lists.List <> rev def
+R483:486 Coq.Init.Datatypes <> ::list_scope:x_'++'_x not
+R481:482 Exercicio2 <> l1:12 var
+R487:488 Exercicio2 <> l2:13 var
+R499:502 Coq.Init.Datatypes <> ::list_scope:x_'++'_x not
+R493:495 Coq.Lists.List <> rev def
+R497:498 Exercicio2 <> l2:13 var
+R503:505 Coq.Lists.List <> rev def
+R507:508 Exercicio2 <> l1:12 var
+R585:593 Coq.Lists.List <> app_nil_r thm
+R585:593 Coq.Lists.List <> app_nil_r thm
+R585:593 Coq.Lists.List <> app_nil_r thm
+R640:648 Coq.Lists.List <> app_assoc thm
+R640:648 Coq.Lists.List <> app_assoc thm
+R640:648 Coq.Lists.List <> app_assoc thm
+prf 678:690 <> app_comm_fold
+binder 701:701 <> X:14
+binder 703:703 <> Y:15
+R711:712 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R710:710 Exercicio2 <> X:14 var
+R714:715 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R713:713 Exercicio2 <> Y:15 var
+R716:716 Exercicio2 <> Y:15 var
+binder 707:707 <> f:16
+binder 719:720 <> l1:17
+binder 722:723 <> l2:18
+binder 725:725 <> b:19
+R749:751 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R730:733 Exercicio2 <> fold def
+R748:748 Exercicio2 <> b:19 var
+R740:743 Coq.Init.Datatypes <> ::list_scope:x_'++'_x not
+R738:739 Exercicio2 <> l1:17 var
+R744:745 Exercicio2 <> l2:18 var
+R735:735 Exercicio2 <> f:16 var
+R752:755 Exercicio2 <> fold def
+R763:766 Exercicio2 <> fold def
+R773:773 Exercicio2 <> b:19 var
+R770:771 Exercicio2 <> l2:18 var
+R768:768 Exercicio2 <> f:16 var
+R759:760 Exercicio2 <> l1:17 var
+R757:757 Exercicio2 <> f:16 var
+def 908:918 <> fold_length
+binder 921:921 <> X:20
+R936:939 Coq.Init.Datatypes <> list ind
+R941:941 Exercicio2 <> X:20 var
+binder 932:932 <> l:21
+R946:948 Coq.Init.Datatypes <> nat ind
+R955:958 Exercicio2 <> fold def
+R977:977 Exercicio2 <> l:21 var
+binder 967:967 <> n:22
+R972:972 Coq.Init.Datatypes <> S constr
+R974:974 Exercicio2 <> n:22 var
+prf 989:1004 <> fold_length_head
+binder 1015:1015 <> X:23
+R1022:1022 Exercicio2 <> X:23 var
+binder 1018:1018 <> h:24
+R1030:1033 Coq.Init.Datatypes <> list ind
+R1035:1035 Exercicio2 <> X:23 var
+binder 1026:1026 <> t:25
+R1059:1061 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R1041:1051 Exercicio2 <> fold_length def
+R1055:1056 Coq.Init.Datatypes <> ::list_scope:x_'::'_x not
+R1054:1054 Exercicio2 <> h:24 var
+R1057:1057 Exercicio2 <> t:25 var
+R1062:1062 Coq.Init.Datatypes <> S constr
+R1065:1075 Exercicio2 <> fold_length def
+R1077:1077 Exercicio2 <> t:25 var
+prf 1133:1151 <> fold_length_correct
+binder 1162:1162 <> X:26
+R1169:1172 Coq.Init.Datatypes <> list ind
+R1174:1174 Exercicio2 <> X:26 var
+binder 1165:1165 <> l:27
+R1193:1195 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R1180:1190 Exercicio2 <> fold_length def
+R1192:1192 Exercicio2 <> l:27 var
+R1196:1201 Coq.Init.Datatypes <> length def
+R1203:1203 Exercicio2 <> l:27 var
+R1285:1300 Exercicio2 <> fold_length_head thm
+R1285:1300 Exercicio2 <> fold_length_head thm
+R1285:1300 Exercicio2 <> fold_length_head thm
+def 1352:1359 <> fold_map
+binder 1362:1362 <> X:28
+binder 1364:1364 <> Y:29
+R1378:1381 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R1377:1377 Exercicio2 <> X:28 var
+R1382:1382 Exercicio2 <> Y:29 var
+binder 1374:1374 <> f:30
+R1389:1392 Coq.Init.Datatypes <> list ind
+R1394:1394 Exercicio2 <> X:28 var
+binder 1386:1386 <> l:31
+R1399:1402 Coq.Init.Datatypes <> list ind
+R1404:1404 Exercicio2 <> Y:29 var
+R1411:1414 Exercicio2 <> fold def
+R1438:1440 Coq.Lists.List ListNotations ::list_scope:'['_']' not
+R1436:1436 Exercicio2 <> l:31 var
+binder 1421:1421 <> h:32
+binder 1423:1423 <> t:33
+R1431:1432 Coq.Init.Datatypes <> ::list_scope:x_'::'_x not
+R1428:1428 Exercicio2 <> f:30 var
+R1430:1430 Exercicio2 <> h:32 var
+R1433:1433 Exercicio2 <> t:33 var
+def 1452:1464 <> test_fold_map
+R1495:1497 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R1468:1475 Exercicio2 <> fold_map def
+R1486:1486 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1488:1489 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1491:1492 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1494:1494 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1478:1481 Coq.Init.Peano <> mult abbrev
+R1498:1498 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1500:1501 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1503:1504 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1506:1506 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+prf 1543:1558 <> fold_map_correct
+binder 1569:1569 <> X:34
+binder 1571:1571 <> Y:35
+R1578:1581 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R1577:1577 Exercicio2 <> X:34 var
+R1582:1582 Exercicio2 <> Y:35 var
+binder 1574:1574 <> f:36
+R1589:1592 Coq.Init.Datatypes <> list ind
+R1594:1594 Exercicio2 <> X:34 var
+binder 1586:1586 <> l:37
+R1612:1614 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R1600:1607 Exercicio2 <> fold_map def
+R1611:1611 Exercicio2 <> l:37 var
+R1609:1609 Exercicio2 <> f:36 var
+R1615:1617 Coq.Lists.List <> map def
+R1621:1621 Exercicio2 <> l:37 var
+R1619:1619 Exercicio2 <> f:36 var
+R1658:1665 Exercicio2 <> fold_map def
+def 1765:1769 <> foldl
+binder 1772:1772 <> X:38
+binder 1774:1774 <> Y:39
+R1788:1789 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R1787:1787 Exercicio2 <> Y:39 var
+R1791:1792 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R1790:1790 Exercicio2 <> X:38 var
+R1793:1793 Exercicio2 <> Y:39 var
+binder 1784:1784 <> f:40
+R1800:1800 Exercicio2 <> Y:39 var
+binder 1797:1797 <> b:41
+R1807:1810 Coq.Init.Datatypes <> list ind
+R1812:1812 Exercicio2 <> X:38 var
+binder 1804:1804 <> l:42
+R1817:1817 Exercicio2 <> Y:39 var
+R1830:1830 Exercicio2 <> l:42 var
+R1841:1843 Coq.Init.Datatypes <> nil constr
+R1848:1848 Exercicio2 <> b:41 var
+R1855:1858 Coq.Init.Datatypes <> ::list_scope:x_'::'_x not
+R1864:1868 Exercicio2 <> foldl:43 def
+R1873:1873 Exercicio2 <> f:40 var
+R1875:1875 Exercicio2 <> b:41 var
+R1870:1870 Exercicio2 <> f:40 var
+def 1898:1907 <> test_foldl
+R1935:1937 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R1911:1915 Exercicio2 <> foldl def
+R1926:1926 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1928:1929 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1931:1932 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1934:1934 Coq.Lists.List ListNotations ::list_scope:'['_x_';'_x_';'_'..'_';'_x_']' not
+R1917:1921 Coq.Init.Peano <> minus abbrev
+def 1978:1987 <> prod_curry
+binder 1990:1990 <> X:45
+binder 1992:1992 <> Y:46
+binder 1994:1994 <> Z:47
+R2016:2019 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R2012:2014 Coq.Init.Datatypes <> ::type_scope:x_'*'_x not
+R2011:2011 Exercicio2 <> X:45 var
+R2015:2015 Exercicio2 <> Y:46 var
+R2020:2020 Exercicio2 <> Z:47 var
+binder 2007:2007 <> f:48
+R2028:2028 Exercicio2 <> X:45 var
+binder 2024:2024 <> x:49
+R2036:2036 Exercicio2 <> Y:46 var
+binder 2032:2032 <> y:50
+R2041:2041 Exercicio2 <> Z:47 var
+R2046:2046 Exercicio2 <> f:48 var
+R2048:2048 Coq.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2050:2051 Coq.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2053:2053 Coq.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R2049:2049 Exercicio2 <> x:49 var
+R2052:2052 Exercicio2 <> y:50 var
+def 2068:2079 <> prod_uncurry
+binder 2082:2082 <> X:51
+binder 2084:2084 <> Y:52
+binder 2086:2086 <> Z:53
+R2104:2107 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R2103:2103 Exercicio2 <> X:51 var
+R2109:2112 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R2108:2108 Exercicio2 <> Y:52 var
+R2113:2113 Exercicio2 <> Z:53 var
+binder 2099:2099 <> f:54
+R2122:2124 Coq.Init.Datatypes <> ::type_scope:x_'*'_x not
+R2121:2121 Exercicio2 <> X:51 var
+R2125:2125 Exercicio2 <> Y:52 var
+binder 2117:2117 <> p:55
+R2130:2130 Exercicio2 <> Z:53 var
+R2137:2137 Exercicio2 <> f:54 var
+R2148:2150 Coq.Init.Datatypes <> snd def
+R2152:2152 Exercicio2 <> p:55 var
+R2140:2142 Coq.Init.Datatypes <> fst def
+R2144:2144 Exercicio2 <> p:55 var
+R2164:2173 Exercicio2 <> prod_curry def
+R2183:2194 Exercicio2 <> prod_uncurry def
+prf 2206:2218 <> uncurry_curry
+binder 2230:2230 <> X:56
+binder 2232:2232 <> Y:57
+binder 2234:2234 <> Z:58
+R2274:2277 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R2273:2273 Exercicio2 <> X:56 var
+R2279:2282 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R2278:2278 Exercicio2 <> Y:57 var
+R2283:2283 Exercicio2 <> Z:58 var
+binder 2269:2269 <> f:59
+binder 2310:2310 <> x:60
+binder 2312:2312 <> y:61
+R2348:2350 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R2317:2326 Exercicio2 <> prod_curry def
+R2347:2347 Exercicio2 <> y:61 var
+R2345:2345 Exercicio2 <> x:60 var
+R2329:2340 Exercicio2 <> prod_uncurry def
+R2342:2342 Exercicio2 <> f:59 var
+R2351:2351 Exercicio2 <> f:59 var
+R2355:2355 Exercicio2 <> y:61 var
+R2353:2353 Exercicio2 <> x:60 var
+prf 2416:2428 <> curry_uncurry
+binder 2440:2440 <> X:62
+binder 2442:2442 <> Y:63
+binder 2444:2444 <> Z:64
+R2483:2483 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R2489:2493 Coq.Init.Logic <> ::type_scope:x_'->'_x not
+R2485:2487 Coq.Init.Datatypes <> ::type_scope:x_'*'_x not
+R2484:2484 Exercicio2 <> X:62 var
+R2488:2488 Exercicio2 <> Y:63 var
+R2494:2494 Exercicio2 <> Z:64 var
+binder 2479:2479 <> f:65
+R2503:2505 Coq.Init.Datatypes <> ::type_scope:x_'*'_x not
+R2502:2502 Exercicio2 <> X:62 var
+R2506:2506 Exercicio2 <> Y:63 var
+binder 2498:2498 <> p:66
+R2541:2543 Coq.Init.Logic <> ::type_scope:x_'='_x not
+R2512:2523 Exercicio2 <> prod_uncurry def
+R2540:2540 Exercicio2 <> p:66 var
+R2526:2535 Exercicio2 <> prod_curry def
+R2537:2537 Exercicio2 <> f:65 var
+R2544:2544 Exercicio2 <> f:65 var
+R2546:2546 Exercicio2 <> p:66 var

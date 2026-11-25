@@ -1,0 +1,192 @@
+<section id="inicio" data-title="Comece aqui">
+  <h2>O que vem depois do parser?</h2>
+  <div class="plain big"><b>Em português claro</b>
+    O parser só responde "<i>a frase está escrita direito?</i>". Isso ainda não <b>faz</b> nada. Para calcular, checar tipos ou gerar código, a gente <b>pendura pequenas ações nas regras da gramática</b>: toda vez que o parser reconhece uma regra, a ação roda. Dependendo do que a ação faz, saem quatro produtos diferentes. Com a expressão <code>1 + 2 * 3</code>, clique num cartão para ir ao assunto:</div>
+  <div class="cards4" id="paths"></div>
+  <div class="card"><h3>Cada assunto, em uma analogia</h3>
+    <div class="ana">
+      <div><span class="em">⬆️</span><b>Atributo sintetizado</b>A nota do grupo <i>sobe</i> a partir das notas de cada membro.</div>
+      <div><span class="em">⬇️</span><b>Atributo herdado</b>O chefe <i>passa uma ordem para baixo</i> (e colegas à esquerda podem passar recados à direita).</div>
+      <div><span class="em">🌳</span><b>AST</b>A frase sem enfeites: sem parênteses, sem pontuação, só o que importa para o significado.</div>
+      <div><span class="em">♻️</span><b>DAG</b>"Não faça a mesma conta duas vezes: anote o resultado e reaproveite."</div>
+      <div><span class="em">📝</span><b>3 endereços</b>Uma <i>receita de bolo</i>: um passo simples por linha, guardando resultados parciais em <code>t1</code>, <code>t2</code>…</div>
+      <div><span class="em">✉️</span><b>Backpatching</b>Escrever um bilhete deixando o endereço em branco e <i>preencher depois</i> que souber onde fica.</div>
+      <div><span class="em">🚪</span><b>Curto-circuito</b>Em "porta A <i>ou</i> porta B", se a A já abriu, nem tenta a B.</div>
+      <div><span class="em">📄</span><b>Registro de ativação</b>Cada chamada de função ganha uma <i>folha de rascunho</i> própria; a de cima é a atual.</div>
+      <div><span class="em">🧹</span><b>Coleta de lixo</b>Um faxineiro que joga fora o que ninguém mais usa.</div>
+    </div></div>
+</section>
+
+<section id="atributos" data-title="Atributos">
+  <h2>Definição dirigida pela sintaxe</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Cada símbolo da gramática carrega uma "etiqueta" com informação (um <b>atributo</b>, por exemplo o valor <code>val</code>). Regras dizem como preencher a etiqueta. Se a informação <b>sobe dos filhos para o pai</b>, é <b>sintetizado</b>. Se <b>desce do pai</b> (ou anda de irmão para irmão), é <b>herdado</b>.</div>
+  <div class="card"><h3>Para onde a informação anda?</h3><div class="svgwrap" id="slSvg"></div>
+    <div class="row"><div><b>S-atribuída:</b> só tem <span class="chip ok">setas verdes</span> (sintetizados). Encaixa em parser <b>bottom-up (LR)</b>: ao reduzir, os filhos já estão prontos na pilha.</div>
+      <div><b>L-atribuída:</b> também pode ter <span class="chip">setas azuis</span> (herdados), mas só do <b>pai</b> ou dos irmãos à <b>esquerda</b>. Nunca <span class="chip bad">da direita</span>. Encaixa em <b>top-down (LL)</b>.</div></div></div>
+  <div class="card"><h3>Árvore anotada (atributo sintetizado <code>val</code>)</h3>
+    <p class="mute">Gramática da calculadora: <code>E → E + T | T</code>, <code>T → T * F | F</code>, <code>F → ( E ) | const</code>. Aperte ▶ e veja a conta subir da folha até a raiz.</p>
+    <div class="ctrl"><input type="text" id="aIn" value="1 + 2 * 3" aria-label="Expressão"><span class="mute">só números, <code>+ * ( )</code></span></div>
+    <div id="aErr" class="err"></div><div id="aW"></div></div>
+  <div class="tip"><b>Truque de prova:</b> anote a árvore <b>de baixo para cima</b>: folhas primeiro, depois o pai, até a raiz.</div>
+  <div class="card"><h3>Treino: S-atribuída, L-atribuída ou nenhuma?</h3>
+    <p class="mute">Olhe cada atributo <i>herdado</i> e pergunte: "de quem ele depende?". Toda S-atribuída também é L-atribuída; responda a classe <b>mais restrita</b> que serve.</p>
+    <div id="quizSL"></div></div>
+  <div class="card"><h3>Por que tradução top-down precisa de atributos herdados?</h3>
+    <div class="plain"><b>Em português claro</b>No top-down a gramática perde a recursão à esquerda (<code>E → T E'</code>). Aí a soma "quebra": quando chegamos em <code>E'</code>, precisamos saber <b>quanto já foi somado até aqui</b>. Esse subtotal é passado de mão em mão para a direita: é o atributo herdado <code>h</code>. O resultado final volta pelo <code>s</code> (sintetizado).</div>
+    <div class="ctrl"><input type="text" id="tdIn" value="2 + 3 * 4" aria-label="Expressão"><span class="mute">números com <code>+</code> e <code>*</code> (ex.: simulado Q2: <button class="btn" id="tdQ2">2 + 3 * 4 * 2</button>)</span></div>
+    <div id="tdErr" class="err"></div>
+    <div id="tdW"></div></div>
+  <div class="card vids"><h3>📺 Pra entender atributos e SDD</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=jMohFC244ic" target="_blank" rel="noopener noreferrer"><span class="vid-t">Análise semântica – Parte 01/02 (SDD e tradução dirigida)</span><span class="vid-m">Geovane Griesang · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=Q_flpR5qeQw" target="_blank" rel="noopener noreferrer"><span class="vid-t">Análise semântica – Parte 02/02 (ordem de avaliação, grafo de dependência)</span><span class="vid-m">Geovane Griesang · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=6k2i710Agh8" target="_blank" rel="noopener noreferrer"><span class="vid-t">Aula 03 – Tradução Dirigida por Sintaxe</span><span class="vid-m">Judson Santiago · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=O5RWOTBuWFY" target="_blank" rel="noopener noreferrer"><span class="vid-t">Compiladores 22 – Exercícios de TDS</span><span class="vid-m">Aulas de Computação · PT</span></a></li>
+    </ul></div>
+</section>
+
+<section id="arvores" data-title="AST / DAG / 3 endereços">
+  <h2>AST, DAG e código de 3 endereços</h2>
+  <div class="plain"><b>Em português claro</b>Três jeitos de guardar a mesma conta. <b>AST</b>: uma árvore, um nó por operação. <b>DAG</b>: a mesma árvore, mas se uma sub-conta aparece duas vezes ela vira <i>um nó só</i> (reaproveita). <b>3 endereços</b>: a árvore "desenrolada" em passos simples, um operador por linha. Digite uma expressão e aperte ▶ para ver a árvore virar código <b>operação por operação</b>.</div>
+  <div class="card">
+    <div class="ctrl"><input type="text" id="tIn" value="a = 2 * b + c" aria-label="Expressão">
+      <button class="btn" data-ex="x = a * b + c + a * b">DAG: a*b repetido</button>
+      <button class="btn" data-ex="final = (nota1 + nota2) / 2">coerção de tipos</button></div>
+    <div class="ctrl"><div class="seg" id="tSeg"></div>
+      <label><input type="checkbox" id="tDag"> reaproveitar subexpressões (DAG)</label></div>
+    <div id="tMain"></div>
+    <div class="row" style="margin-top:12px">
+      <div><div class="lbl">Notação pós-fixa (é só percorrer a árvore: filho esquerdo, direito, operador)</div><div class="mono" id="tPost"></div></div>
+      <div><div class="lbl">Tipos declarados (usados na aba Tipos)</div><input type="text" id="tEnv" value="a:int, b:int, c:int, x:int, nota1:double, nota2:double, final:double" style="width:100%"></div></div>
+  </div>
+  <div class="tip"><b>Cada <code>+</code> ou <code>*</code> gera UM temporário novo e UMA instrução.</b> Cópias (<code>id</code>, <code>const</code>) não geram nada. A AST é a árvore de derivação <i>enxuta</i>: some com parênteses e não terminais. A do seu trabalho é o <code>Arvore.hs</code>; a coerção está no <code>Semantico.hs</code>.</div>
+  <div class="card"><h3>Padrão do <code>while</code></h3>
+    <div class="plain"><b>Em português claro</b>Um laço é: <b>testa</b> → se acabou, <b>sai</b> → senão faz o <b>corpo</b> → <b>volta</b> ao teste.</div>
+    <p class="mute"><code>n = 1; f = 1; while (n &lt; 10) { f = f * n; n = n + 1; }</code></p>
+    <div class="ctrl"><div class="seg" id="wSeg"></div></div><div id="wW"></div></div>
+  <div class="card"><h3>Comandos: <code>if</code>, <code>if-else</code>, <code>while</code> em 3 endereços (estilo Q5)</h3>
+    <div class="plain"><b>Em português claro</b>Cada comando vira <b>rótulos e desvios</b>. Teste → desvio; corpo; um <code>goto</code> para pular o que não deve rodar. Escreva o programa, escolha o estilo e compare com o que você fez no papel.</div>
+    <textarea class="gin" id="stSrc" spellcheck="false" aria-label="Programa" style="min-height:120px"></textarea>
+    <div class="ctrl"><span class="mute">while:</span><div class="seg" id="stW"></div><span class="mute">if:</span><div class="seg" id="stI"></div>
+      <label><input type="checkbox" id="stSl"> estilo do slide (sempre copiar do temporário)</label></div>
+    <div id="stErr" class="err"></div><div id="stOut"></div></div>
+  <div class="card vids"><h3>📺 Pra entender AST, DAG e 3 endereços</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=k43ROBQoTM4" target="_blank" rel="noopener noreferrer"><span class="vid-t">Aula 11 – Geração de Código Intermediário (3 endereços)</span><span class="vid-m">Judson Santiago · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=xLqb5RqXANQ" target="_blank" rel="noopener noreferrer"><span class="vid-t">Geração de Código Intermediário</span><span class="vid-m">Filipe Braida · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=ww1_hlBG_Gs" target="_blank" rel="noopener noreferrer"><span class="vid-t">3-Address code, syntax tree, DAG, postfix</span><span class="vid-m">ExamBytes · EN</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=J6Xpk7334zw" target="_blank" rel="noopener noreferrer"><span class="vid-t">Directed Acyclic Graph (DAG)</span><span class="vid-m">CS.Lectures · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="semantica" data-title="Tipos e símbolos">
+  <h2>Análise semântica: tabela de símbolos e tipos</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Depois da sintaxe, o compilador confere o <b>sentido</b>: a variável foi declarada? Os tipos combinam? Ele guarda tudo numa <b>tabela de símbolos</b> (nome → tipo), como uma lista de convidados na porta: só entra quem está na lista, e com o tipo certo. Quando os tipos "quase" combinam (<code>int</code> com <code>double</code>) o compilador pode <b>converter sozinho</b> (coerção), ou reclamar.</div>
+  <div class="card"><h3>Declarações: o tipo viaja de trás para a frente</h3>
+    <p class="mute"><code>D → var S</code>, <code>S → id L</code>, <code>L → , id L1</code>, <code>L → : T</code>. Em <code>var a, b, c : integer</code> o tipo só aparece no <b>final</b> e precisa chegar aos ids de antes.</p>
+    <div class="ctrl"><input type="text" id="declIn" value="a, b, c : integer" aria-label="Declaração"></div>
+    <div id="declErr" class="err"></div><div id="declW"></div></div>
+  <div class="card"><h3>Verificador de tipos (estilo Q7)</h3>
+    <div class="plain"><b>Em português claro</b>Regras do exercício: <code>int</code> com <code>double</code> numa conta ⇒ o <code>int</code> vira <code>double</code> (coerção, tudo bem). Atribuir <code>int</code> a <code>double</code> ⇒ converte. Atribuir <code>double</code> a <code>int</code> ⇒ converte <b>com advertência</b> (perde casas). <code>string</code> só combina com <code>string</code> em atribuição: qualquer outra mistura é <b>erro</b>.</div>
+    <div class="ctrl"><label>declarações: <input type="text" id="tcDecl" value="a:int, d:double, s:string" style="min-width:260px"></label></div>
+    <div class="ctrl"><input type="text" id="tcIn" value="d = a * 2 + d / 4" aria-label="Comando">
+      <button class="btn" data-tc="d = a * 2 + d / 4">a</button><button class="btn" data-tc="a = d">b</button><button class="btn" data-tc="s = a + s">c</button><button class="btn" data-tc="a = a / 2">d</button><button class="btn" data-tc="d = s">e</button></div>
+    <div id="tcW"></div></div>
+  <div class="card vids"><h3>📺 Pra entender tipos e tabela de símbolos</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=QdGgYKDzEm8" target="_blank" rel="noopener noreferrer"><span class="vid-t">Construção de Compiladores – Aula 11: Análise Semântica, parte 2</span><span class="vid-m">dlucredio · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=UU6XC17kEDs" target="_blank" rel="noopener noreferrer"><span class="vid-t">Compiladores 21 – Análise Semântica e TDS</span><span class="vid-m">Aulas de Computação · PT</span></a></li>
+    </ul></div>
+</section>
+
+<section id="backpatching" data-title="Backpatching">
+  <h2>Expressões booleanas e backpatching</h2>
+  <div class="plain big"><b>Em português claro</b>
+    Num <code>if</code> ou <code>while</code>, a condição não "calcula" nada: ela vira <b>desvios</b> (<code>if … goto</code>). O problema: quando o compilador escreve o desvio, ele ainda <b>não sabe para onde ir</b>, porque o destino é código que ainda não foi gerado. Solução: deixa o destino em branco (<span class="chip hole">_</span>), <b>anota numa lista</b> quais instruções ficaram em aberto e, quando descobre o endereço, <b>preenche tudo de uma vez</b> (<code>corrigir</code>). Escolha um caso e aperte ▶. As setas mostram quem pula para onde.</div>
+  <div class="card">
+    <div class="ctrl"><select id="bPre" aria-label="Exemplos"></select></div>
+    <div class="ctrl"><input type="text" id="bIn" aria-label="Expressão booleana" placeholder="ex.: not (a < b) or (c < d and e < f)"></div>
+    <div class="ctrl"><span class="mute">usar em:</span><div class="seg" id="bKind"></div><label><input type="checkbox" id="bLab"> mostrar rótulos (L1, L2…) em vez de números</label></div>
+    <div id="bErr" class="err"></div>
+    <div id="bW"></div></div>
+  <div class="card"><h3>Rodar o código gerado (curto-circuito na prática)</h3>
+    <div class="plain"><b>Em português claro</b>Dê valores às variáveis e veja <b>quais instruções realmente executam</b>. As comparações que ficam de fora são as que o curto-circuito "economizou".</div>
+    <div class="ctrl"><label>valores: <input type="text" id="bVals" style="min-width:260px"></label></div>
+    <div id="bX"></div></div>
+  <div class="tip"><b>Atenção à gramática do slide:</b> <code>B → B1 or M C | B1 and M C | C</code>. O operando da direita é um <code>C</code> (condição simples, <code>not C</code> ou <code>( B )</code>), então <code>or</code> e <code>and</code> têm a <b>mesma precedência</b>, da esquerda para a direita. Use <b>parênteses</b> para agrupar do jeito que a questão pede. Aqui aceitamos também <code>&amp;&amp;</code>, <code>||</code> e <code>!</code>.</div>
+  <div class="row">
+    <div class="card"><h3>Vocabulário</h3><div class="tbl"><table>
+      <tr><td><code>B.listav</code></td><td>desvios que saem quando B é <b>verdadeira</b></td></tr>
+      <tr><td><code>B.listaf</code></td><td>idem para <b>falsa</b></td></tr>
+      <tr><td><code>corrigir(l, L)</code></td><td>preenche o destino de todos de <code>l</code> com <code>L</code></td></tr>
+      <tr><td><code>merge(l1, l2)</code></td><td>junta duas listas</td></tr>
+      <tr><td><code>M → ε</code></td><td>guarda o rótulo da <b>próxima instrução</b></td></tr>
+      <tr><td><code>N → ε</code></td><td>emite <code>goto _</code> (pula o <code>else</code>)</td></tr></table></div></div>
+    <div class="card"><h3>Como pensar</h3>
+      <p><b><code>or</code>:</b> se B1 é <i>falsa</i> ainda pode dar verdadeiro ⇒ a falsa de B1 vai testar C. Se B1 é <i>verdadeira</i>, o <code>or</code> já é verdadeiro ⇒ vai direto ao "verdadeiro" final.</p>
+      <p><b><code>and</code>:</b> se B1 é <i>verdadeira</i>, ainda precisa testar C. Se é <i>falsa</i>, o <code>and</code> já é falso.</p>
+      <p><b>Curto-circuito:</b> em <code>p != 0 and x / p &gt; 1</code>, se <code>p == 0</code> a divisão <b>nem é executada</b>.</p></div>
+  </div>
+  <div class="card vids"><h3>📺 Pra entender backpatching</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=1Aq3EgTI0gE" target="_blank" rel="noopener noreferrer"><span class="vid-t">4.4 Back Patching Concept and Boolean Expressions</span><span class="vid-m">RGPV Official · EN</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=NFXdc_yEJZc" target="_blank" rel="noopener noreferrer"><span class="vid-t">Backpatching – intermediate code generation (Lecture 3)</span><span class="vid-m">ExamBytes · EN</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=9DaNP03s66w" target="_blank" rel="noopener noreferrer"><span class="vid-t">Backpatching &amp; Translation Rules in Compiler Design</span><span class="vid-m">Sundeep Saradhi Kanthety · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="execucao" data-title="Pilha e lixo">
+  <h2>Ambiente em tempo de execução</h2>
+  <div class="card"><h3>A pilha de <code>fat(3)</code></h3>
+    <div class="plain"><b>Em português claro</b>Cada vez que uma função é chamada, ela ganha uma <b>folha de rascunho</b> (registro de ativação) com: o <b>parâmetro</b>, o <b>endereço de retorno</b> (para onde voltar) e o <b>ebp salvo</b> (a folha de quem chamou). As folhas se empilham; a de cima é a que está trabalhando. Aperte <b>chamar</b> para ver a recursão empilhar e <b>retornar</b> para desempilhar.</div>
+    <pre>int fat(int n) { if (n &lt;= 1) return 1; return n * fat(n - 1); }   // main: x = fat(3)</pre>
+    <div class="ctrl"><button class="btn pri" id="fCall"></button><button class="btn" id="fRet">⏎ retornar</button><button class="btn" id="fRst">reiniciar</button></div>
+    <div class="row"><div><div class="lbl">endereços altos ↑ &nbsp;·&nbsp; a pilha cresce para <b>baixo</b></div><div class="frames" id="fStk"></div></div>
+      <div><div class="act" id="fTxt"></div>
+        <div class="tbl" style="margin-top:12px"><table><tr><th></th><th>32 bits (<code>ebp</code>)</th><th>64 bits (<code>rbp</code>)</th></tr>
+          <tr><td>Parâmetros</td><td>na <b>pilha</b> <code>[ebp+8]</code></td><td>em <b>registradores</b>; função copia p/ quadro</td></tr>
+          <tr><td>Alinhamento</td><td>4 bytes</td><td><b>16 bytes</b> (<code>sub rsp,16</code>)</td></tr></table></div></div></div>
+    <div class="tip"><b>Layout do quadro:</b> <code>[ebp+8]</code> parâmetro · <code>[ebp+4]</code> endereço de retorno · <code>[ebp+0]</code> ebp salvo · <code>[ebp-4]</code> locais.</div></div>
+  <div class="card"><h3>Coleta de lixo</h3>
+    <div class="plain"><b>Em português claro</b>O programa cria objetos no heap e, às vezes, esquece deles. O <b>coletor</b> é o faxineiro. <b>Reference Counting</b>: cada objeto tem um contador "quantos me usam?"; chegou a 0, joga fora. Falha com <b>ciclos</b> (dois objetos que se seguram um ao outro nunca chegam a 0). <b>Mark and Sweep</b>: o faxineiro <i>marca</i> tudo que dá para alcançar a partir das raízes e <i>varre</i> o resto, inclusive ciclos, mas precisa <b>parar o programa</b>. Corte a ligação <code>A → B</code> nos dois modos e compare.</div>
+    <div class="ctrl"><span class="mute">grafo:</span><div class="seg" id="gPreSeg"></div><span class="mute">algoritmo:</span><div class="seg" id="gSeg"></div></div>
+    <div class="ctrl" id="gBtns"></div>
+    <div class="svgwrap" id="gSvg"></div><div class="act" id="gTxt"></div>
+    <div class="tbl" style="margin-top:12px"><table><tr><th></th><th>Reference Counting</th><th>Mark and Sweep</th></tr>
+      <tr><td>Ideia</td><td>contador junto ao objeto; chegou a 0 ⇒ libera na hora</td><td><b>marca</b> o alcançável a partir das raízes, <b>varre</b> o resto</td></tr>
+      <tr><td>Vantagem</td><td>simples, libera imediatamente</td><td>lida com <b>ciclos</b></td></tr>
+      <tr><td>Problema</td><td>overhead a cada atribuição; <b>não libera ciclos</b></td><td><b>suspende</b> o programa na coleta</td></tr></table></div></div>
+  <div class="card vids"><h3>📺 Pra entender pilha e lixo</h3>
+    <p class="mute">Vídeos no YouTube, abrem em outra aba. Use como reforço: o conteúdo da sua prova é o das aulas e do guia.</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=mFzml-OiHsw" target="_blank" rel="noopener noreferrer"><span class="vid-t">Run-Time Environments: stack allocation, activation records</span><span class="vid-m">Madana Mohana R · EN</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=s5-uC-taIi4" target="_blank" rel="noopener noreferrer"><span class="vid-t">Entendendo a Heap e o Garbage Collector em .NET</span><span class="vid-m">Eximia · PT</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=7_kaIfmrygQ" target="_blank" rel="noopener noreferrer"><span class="vid-t">Java Garbage Collection explained, stack vs heap</span><span class="vid-m">GYAN BATO · EN</span></a></li>
+    </ul></div>
+</section>
+
+<section id="pratica" data-title="Pratique (estilo prova)">
+  <h2>Questões estilo prova, com ajuda em degraus</h2>
+  <div class="plain big"><b>Em português claro</b>As 10 questões do simulado da P2. Para cada uma: <b>tente no papel</b>; se travar, abra uma <b>dica</b>; use o botão da <b>ferramenta</b> para ver o problema animado e <b>conferir o seu resultado</b>; a <b>solução</b> é o último recurso.</div>
+  <div id="exP2"></div>
+</section>
+
+<section id="revisao" data-title="Revisão">
+  <h2>Revisão final</h2>
+  <div class="card"><h3>Treino rápido</h3><div id="quizFim"></div></div>
+  <div class="card"><h3>Checklist antes da prova</h3><div class="bar"><i id="ckBar" style="width:0"></i></div><div class="mute" id="ckTxt"></div><div id="ck"></div></div>
+  <div class="card"><h3>Mapa para o trabalho (<code>Trabalho/</code>)</h3><div class="tbl"><table>
+    <tr><th>Conceito</th><th>Arquivo</th></tr>
+    <tr><td>Léxico (tokens, linha:coluna)</td><td><code>Lexico.x</code> (Alex)</td></tr>
+    <tr><td>Gramática + ações (monta AST)</td><td><code>Sintatico.y</code> (Happy)</td></tr>
+    <tr><td>AST</td><td><code>Arvore.hs</code></td></tr>
+    <tr><td>Semântica, coerção, tabela de símbolos</td><td><code>Semantico.hs</code>, <code>Result.hs</code></td></tr>
+    <tr><td>Programa principal</td><td><code>Main.hs</code></td></tr></table></div>
+    <div class="tip">Na prova prática, treine mudar <b>uma coisa por camada</b>: um token novo (léxico), uma produção nova (sintático), uma regra de tipos nova (semântico).</div></div>
+</section>
