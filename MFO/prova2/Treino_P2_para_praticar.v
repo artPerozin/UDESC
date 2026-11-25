@@ -114,8 +114,20 @@ Admitted.
 Theorem app_dist_union1 : forall T (s : list T) (r1 r2 r3 : reg_exp),
   s =~ App (Union r1 r2) r3 -> s =~ Union (App r1 r3) (App r2 r3).
 Proof.
-
-Admitted.
+  intros T s r1 r2 r3 H.
+  rewrite <- union_inv.
+  inversion H.
+  apply union_inv in H3.
+  destruct H3 as [H3' | H3'].
+  - left.
+  apply MApp.
+  apply H3'.
+  apply H4.
+  - right.
+  apply MApp.
+  apply H3'.
+  apply H4. 
+Qed.
 
 Theorem app_dist_union2 : forall T (s : list T) (r1 r2 r3 : reg_exp),
   s =~ Union (App r1 r3) (App r2 r3) -> s =~ App (Union r1 r2) r3.
