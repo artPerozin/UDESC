@@ -1,6 +1,7 @@
 const { transacao, pool } = require('../db');
 const { ErroHttp, validar } = require('../errors');
 const repo = require('../repositories/sinais.repository');
+const avaliacoes = require('../repositories/avaliacoes.repository');
 const { notificar } = require('./notificacoes.service');
 
 const TIPOS = ['SUBSTANTIVO', 'VERBO', 'ADJETIVO', 'ADVERBIO', 'EXPRESSAO', 'OUTRO'];
@@ -81,6 +82,7 @@ async function obter(usuario, id) {
   const sinal = await repo.obter(pool, id);
   const visiveis = { ADMIN: STATUS, PS: ['APROVADO', 'EM_VALIDACAO'], PROF: ['APROVADO', 'EM_VALIDACAO'], AO: ['APROVADO'] }[usuario.papel];
   if (!sinal || !visiveis.includes(sinal.status)) throw new ErroHttp(404, 'Sinal não encontrado.');
+  sinal.avaliacao = await avaliacoes.resumo(pool, id, usuario.id);
   return sinal;
 }
 

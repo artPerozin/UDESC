@@ -2,7 +2,7 @@
 
 ## 1. Introdução
 
-Este documento revisa a "Engenharia de Requisitos" do documento original do trabalho (Modelagem do Dicionário da Língua Brasileira de Sinais). A numeração original de RF-1 a RF-18 e RNF-1 a RNF-16 foi mantida; o que é novo ou renumerado está marcado (RF-19 a RF-22, RNF-17, RNF-18). A fonte de verdade para nomes de campos, enums, rotas e telas é `docs/CONTRATO.md`; as decisões D1 a D21 e os esclarecimentos E1 a E6 vêm dele e S1 a S10 (simplificações do protótipo) estão em `docs/DECISOES.md`.
+Este documento revisa a "Engenharia de Requisitos" do documento original do trabalho (Modelagem do Dicionário da Língua Brasileira de Sinais). A numeração original de RF-1 a RF-18 e RNF-1 a RNF-16 foi mantida; o que é novo ou renumerado está marcado (RF-19 a RF-23, RNF-17, RNF-18). A fonte de verdade para nomes de campos, enums, rotas e telas é `docs/CONTRATO.md`; as decisões D1 a D21 e os esclarecimentos E1 a E6 vêm dele e S1 a S10 (simplificações do protótipo) estão em `docs/DECISOES.md`.
 
 A coluna "Situação" da matriz (seção 11) foi atualizada em 01/12/2026 com base no que foi verificado (`RELATORIO.md`, seção 7). Nada é marcado como atendido sem evidência: cada linha cita o teste automatizado ou a verificação no navegador que a sustenta, e o que existe mas ninguém testou fica como "Implementado, não verificado". Todas as rotas da API são citadas com o prefixo `/api`. Os esclarecimentos E1 a E6 e as decisões D16 a D21 do contrato também valem aqui.
 
@@ -149,6 +149,7 @@ Texto original mantido quando não há "(revisado)".
 - **RF-20 (novo)** ADMIN gerencia requisições: lista (filtro por status), conclui (opcionalmente ligando a um sinal e com resposta) ou rejeita (D8).
 - **RF-21 (novo)** ADMIN é notificado (SINAL_REPROVADO) quando um sinal é reprovado, com o comentário do validador.
 - **RF-22 (novo)** AO, PS e PROF são notificados da decisão sobre o próprio cadastro (CADASTRO_APROVADO, CADASTRO_REJEITADO) e sobre as próprias requisições decididas à mão (REQUISICAO_CONCLUIDA, REQUISICAO_REJEITADA).
+- **RF-23 (novo)** Usuários logados (AO, PS, PROF, ADMIN) podem aprovar ou desaprovar um sinal aprovado, um voto por usuário, alterável e removível. Distinto da validação formal (RF-8).
 
 ## 7. Requisitos não funcionais
 
@@ -650,6 +651,31 @@ Pós-condição: `lida = true` nas notificações marcadas.
 
 Rota/Tela: `GET /api/notificacoes`, `POST /api/notificacoes/:id/lida`, `POST /api/notificacoes/lidas`; tela `/notificacoes`.
 
+### UC-17 Avaliação comunitária de sinal
+
+Caso de Uso: Avaliação Comunitária de Sinal
+
+Ator: AO, PS, PROF, ADMIN
+
+Pré-condição: usuário logado; sinal `APROVADO` e visível para ele.
+
+Fluxo:
+
+1. Usuário abre a página do sinal (`GET /api/sinais/:id`) e vê `avaliacao` (contagens e `meuVoto`)
+2. Escolhe Aprovo ou Desaprovo (`PUT /api/sinais/:id/avaliacao`)
+3. O sistema grava ou troca o voto e devolve as contagens
+4. Opcionalmente retira o voto (`DELETE /api/sinais/:id/avaliacao`)
+
+Exceções:
+
+- 2a - Voto diferente de APROVO/DESAPROVO, 400
+- 2b - Sinal inexistente ou não visível, 404; sinal não `APROVADO`, 409
+- 2c - Sem token válido, 401
+
+Pós-condição: no máximo um registro em `avaliacoes` por usuário e sinal; o status do sinal não muda.
+
+Rota/Tela: `PUT` e `DELETE /api/sinais/:id/avaliacao`; página do sinal.
+
 ## 11. Matriz de rastreabilidade
 
 Legenda de Situação (atualizada em 01/12/2026):
@@ -685,6 +711,7 @@ Siglas de evidência: "e2e (dados antigos)" é o roteiro e2e do frontend (24 pas
 | RF-20 | ADMIN gere requisições | Atendido (teste do backend: `requisicoes` admin lista, decisão e erros da decisão; e2e (dados antigos): admin rejeita requisição) | `GET /api/requisicoes`, `POST /api/requisicoes/:id/decisao`; `/admin/requisicoes` | UC-08, D8 | Novo; `sinalId` e `resposta` opcionais (E4); já decidida, 409 (E3). Abas de concluídas e rejeitadas na interface não verificadas |
 | RF-21 | ADMIN avisado da reprovação | Atendido (teste do backend: `validacoes` reprovar notifica admins) | `POST /api/sinais/:id/validacoes`, `GET /api/notificacoes`; `/notificacoes` | UC-07 | Novo; SINAL_REPROVADO com comentário |
 | RF-22 | Notificar decisão de cadastro e de requisição | Atendido (teste do backend: `cadastros` fluxo notifica; `requisicoes` decisão notifica; e2e (dados antigos): aluno vê requisição concluída) | `GET /api/notificacoes`; `/notificacoes` | UC-05, UC-08, UC-16 | Novo |
+| RF-23 | Aprovar ou desaprovar sinal | Atendido (teste do backend: `avaliacoes` votar, trocar, retirar, 400, 401, 404, 409) | `PUT` e `DELETE /api/sinais/:id/avaliacao`, `GET /api/sinais/:id`; página do sinal | UC-17 | Novo; um voto por usuário; sem notificações |
 | RNF-1 | Senha como hash | Implementado, não verificado | coluna `senha_hash` | — | O serviço de autenticação usa hash, mas nenhum teste confere o hash gravado no banco (só login e resposta sem `senhaHash`). O contrato não fixa o algoritmo |
 | RNF-2 | Exclusão lógica de sinal | Atendido (teste do backend: D13 DELETE de APROVADO; e2e (dados antigos): admin exclui sinal) | `DELETE /api/sinais/:id` | UC-10, D15 | `status = REMOVIDO` |
 | RNF-3 | Exclusão lógica de cadastro | Atendido (teste do backend: `usuarios` exclusão lógica) | `DELETE /api/usuarios/eu` | UC-14, D15 | `removido = true`; a pessoa não faz mais login |

@@ -1,8 +1,9 @@
-import { ViewTransition } from 'react'
+import { ViewTransition, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
+import { retirarVotoSinal, votarSinal } from '../api.js'
 import { useAuth, temPapel } from '../auth.jsx'
 import { Midia, filtrarMidias } from '../components/Midia.jsx'
-import { Carregando, ErroCarga, Selo, Vazio, useApi, useTitulo } from '../components/ui.jsx'
+import { Aviso, Carregando, ErroCarga, Selo, Vazio, useApi, useTitulo } from '../components/ui.jsx'
 import { PAPEL_USUARIO, STATUS_SINAL, TIPO_SINAL, formatarData, formatarDataHora } from '../rotulos.js'
 import './dicionario.css'
 
@@ -32,6 +33,55 @@ function PlayerPrincipal({ id, url, palavra }) {
         )}
       </div>
     </ViewTransition>
+  )
+}
+
+const ICONE = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', viewBox: '0 0 24 24', 'aria-hidden': true }
+
+/** Aprovar/desaprovar o sinal. Um voto por pessoa; clicar no botão ativo retira o voto. */
+function Avaliacao({ id, inicial }) {
+  const [av, setAv] = useState(inicial ?? { aprovacoes: 0, desaprovacoes: 0, meuVoto: null })
+  const [ocupado, setOcupado] = useState(false)
+  const [erro, setErro] = useState('')
+  const { aprovacoes, desaprovacoes, meuVoto } = av
+  const total = aprovacoes + desaprovacoes
+
+  async function votar(voto) {
+    setOcupado(true)
+    setErro('')
+    try {
+      setAv(await (meuVoto === voto ? retirarVotoSinal(id) : votarSinal(id, voto)))
+    } catch (e) {
+      setErro(`Não conseguimos registrar seu voto. ${e.message}`)
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  const botao = (voto, rotulo, n, caminho) => (
+    <button type="button" className="btn btn-secundario" aria-pressed={meuVoto === voto} disabled={ocupado} onClick={() => votar(voto)}>
+      <svg {...ICONE}>{caminho}</svg>
+      {rotulo} <span className="numeros">({n})</span>
+    </button>
+  )
+
+  return (
+    <section className="secao pilha" aria-labelledby="ava">
+      <h2 id="ava">Avaliação da comunidade</h2>
+      <div className="avaliacao-botoes">
+        {botao('APROVO', 'Aprovo', aprovacoes, <path d="M5 12l5 5L20 7" />)}
+        {botao('DESAPROVO', 'Desaprovo', desaprovacoes, <path d="M6 6l12 12M18 6L6 18" />)}
+      </div>
+      {total === 0 ? (
+        <p className="texto-suave">Ainda sem avaliações</p>
+      ) : (
+        <div className="avaliacao-barra" role="img" aria-label={`${aprovacoes} aprovam e ${desaprovacoes} desaprovam`}>
+          <span style={{ width: `${(aprovacoes / total) * 100}%` }} />
+          <span style={{ width: `${(desaprovacoes / total) * 100}%` }} />
+        </div>
+      )}
+      <Aviso tom="erro">{erro}</Aviso>
+    </section>
   )
 }
 
@@ -176,6 +226,8 @@ export default function Sinal() {
               </ul>
             )}
           </section>
+
+          {s.status === 'APROVADO' && <Avaliacao key={`${s.id}-${s.avaliacao?.meuVoto}`} id={s.id} inicial={s.avaliacao} />}
 
           {admin && (
             <section className="secao" aria-labelledby="val">

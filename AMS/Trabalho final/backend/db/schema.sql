@@ -1,5 +1,5 @@
 -- Recria o banco do zero. Executado por `npm run db:reset`.
-DROP TABLE IF EXISTS notificacoes, requisicoes, validacoes, midias, exemplos, variantes,
+DROP TABLE IF EXISTS notificacoes, avaliacoes, requisicoes, validacoes, midias, exemplos, variantes,
   sinais, comprovantes, usuarios CASCADE;
 
 -- Busca sem acento ("agua" encontra "Água").
@@ -88,6 +88,17 @@ CREATE TABLE validacoes (
   aprovado         BOOLEAN NOT NULL,
   comentario       TEXT,
   data             TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Avaliação comunitária (RF-23): um voto por usuário por sinal. Distinta da validação formal.
+CREATE TABLE avaliacoes (
+  id            SERIAL PRIMARY KEY,
+  sinal_id      INT NOT NULL REFERENCES sinais(id),
+  usuario_id    INT NOT NULL REFERENCES usuarios(id),
+  voto          TEXT NOT NULL CHECK (voto IN ('APROVO', 'DESAPROVO')),
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (sinal_id, usuario_id)
 );
 
 CREATE TABLE requisicoes (

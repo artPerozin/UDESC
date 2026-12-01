@@ -225,6 +225,15 @@ async function seed(db = pool) {
     await db.query('INSERT INTO exemplos (sinal_id, frase) VALUES ($1, $2)', [s[chave], frase]);
   }
 
+  // Avaliações comunitárias (RF-23). O aluno fica sem voto em "banheiro" para demonstrar o voto.
+  for (const [chave, usuario, voto] of [
+    ['banheiro', 'prof', 'APROVO'], ['banheiro', 'surda', 'APROVO'], ['banheiro', 'admin', 'DESAPROVO'],
+    ['medo', 'aluno', 'APROVO'], ['medo', 'surda', 'DESAPROVO'],
+    ['cinco', 'prof', 'APROVO'],
+  ]) {
+    await db.query('INSERT INTO avaliacoes (sinal_id, usuario_id, voto) VALUES ($1, $2, $3)', [s[chave], u[usuario], voto]);
+  }
+
   // Requisições: as duas ABERTA batem com os sinais EM_VALIDACAO (aprovar um deles demonstra o D8).
   const requisicao = async (usuario, expressao, descricao, status, sinal = null, resposta = null) =>
     (await um(

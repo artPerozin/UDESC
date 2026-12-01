@@ -107,6 +107,9 @@ midias(id, tipo  -- VIDEO | AUDIO | IMAGEM
 validacoes(id, sinal_id, validador_id, formato_video_ok, config_mao_ok,
            clareza_ok, aprovado, comentario, data)
 
+avaliacoes(id, sinal_id, usuario_id, voto -- APROVO | DESAPROVO,
+           criado_em, atualizado_em, UNIQUE (sinal_id, usuario_id))
+
 requisicoes(id, usuario_id, expressao VARCHAR(128), descricao VARCHAR(256),
             status -- ABERTA | CONCLUIDA | REJEITADA
             data_requisicao, data_conclusao, sinal_id NULL, resposta NULL)
@@ -148,6 +151,7 @@ Erro: `{ "erro": "mensagem em português" }` com status 400, 401, 403, 404 ou 40
 | CONSULTAR sinais | sim | sim | sim | sim |
 | REQUISITAR sinal | sim | sim | sim | não |
 | VALIDAR sinal | não | sim | sim | sim |
+| AVALIAR sinal (aprovar/desaprovar, RF-23) | sim | sim | sim | sim |
 | CRIAR / ATUALIZAR / EXCLUIR sinal | não | não | não | sim |
 | Aprovar cadastro, gerir requisições | não | não | não | sim |
 
@@ -157,14 +161,16 @@ Erro: `{ "erro": "mensagem em português" }` com status 400, 401, 403, 404 ou 40
 Usuario   { id, nome, email, dataNascimento, papel, papelSolicitado, statusVerificacao }
 Midia     { id, tipo, papel, url, tamanhoBytes }
 SinalResumo { id, palavra, sentido, traducaoIngles, tipo, descricao, status,
-              possuiMovimentacao, localizacaoCorporal, regioes: [string], imagemUrl, videoUrl }
+              possuiMovimentacao, localizacaoCorporal, regioes: [string], imagemUrl, videoUrl,
+              aprovacoes, desaprovacoes }
 Sinal     = SinalResumo + { criadoPor: {id, nome}, criadoEm, atualizadoEm,
               midias: [Midia],
               variantes: [{ id, descricao, regiaoOrigem, localizacaoCorporal,
                             possuiMovimentacao, midias: [Midia] }],
               exemplos:  [{ id, frase, midias: [Midia] }],
               validacoes: [{ id, validador: {id, nome, papel}, formatoVideoOk,
-                             configMaoOk, clarezaOk, aprovado, comentario, data }] }
+                             configMaoOk, clarezaOk, aprovado, comentario, data }],
+              avaliacao: { aprovacoes, desaprovacoes, meuVoto: 'APROVO' | 'DESAPROVO' | null } }
 Requisicao { id, expressao, descricao, status, dataRequisicao, dataConclusao,
              sinalId, resposta, usuario: {id, nome} }
 Notificacao { id, tipo, mensagem, sinalId, requisicaoId, lida, data }
@@ -254,6 +260,17 @@ Corpo de `POST /sinais`:
 - Aprovado: sinal `APROVADO`; requisições `ABERTA` com `expressao` igual à `palavra`
   (sem diferenciar maiúsculas) viram `CONCLUIDA` com `sinalId`; cada solicitante recebe `SINAL_CRIADO`.
 - Reprovado: sinal `REJEITADO`; todos os ADMIN recebem `SINAL_REPROVADO` com o comentário.
+
+### Avaliação comunitária (RF-23)
+
+| Método e rota | Quem | Entrada | Saída |
+|---|---|---|---|
+| `PUT /sinais/:id/avaliacao` | AO, PS, PROF, ADMIN | `{ voto: "APROVO" \| "DESAPROVO" }` | 200 `{ aprovacoes, desaprovacoes, meuVoto }` |
+| `DELETE /sinais/:id/avaliacao` | AO, PS, PROF, ADMIN | — | 200 `{ aprovacoes, desaprovacoes, meuVoto: null }` |
+
+- Um voto por usuário por sinal; `PUT` cria ou troca o voto, `DELETE` retira.
+- 400 voto inválido. 404 se o sinal não é visível para quem pede (mesma regra de `GET /sinais/:id`).
+  409 se o sinal não está `APROVADO`. Sem notificações. Não altera o status do sinal nem substitui a validação formal.
 
 ### Requisições
 

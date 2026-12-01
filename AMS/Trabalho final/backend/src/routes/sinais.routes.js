@@ -1,6 +1,7 @@
 const express = require('express');
 const { autenticar, exigirPapel } = require('../middleware/auth');
 const sinais = require('../services/sinais.service');
+const avaliacoes = require('../services/avaliacoes.service');
 const validacoes = require('../services/validacoes.service');
 
 const router = express.Router();
@@ -20,5 +21,9 @@ router.post('/:id/exemplos', ...admin, async (req, res) =>
   res.status(201).json(await sinais.adicionarExemplo(req.params.id, req.body)));
 router.post('/:id/validacoes', autenticar, exigirPapel('ADMIN', 'PS', 'PROF'), async (req, res) =>
   res.status(201).json(await validacoes.validarSinal(req.usuario, req.params.id, req.body)));
+router.put('/:id/avaliacao', autenticar, async (req, res) =>
+  res.json(await avaliacoes.votar(req.usuario, req.params.id, req.body)));
+router.delete('/:id/avaliacao', autenticar, async (req, res) =>
+  res.json(await avaliacoes.retirar(req.usuario, req.params.id)));
 
 module.exports = router;

@@ -2,6 +2,8 @@ const RESUMO = `s.id, s.palavra, s.sentido, s.traducao_ingles AS "traducaoIngles
   s.possui_movimentacao AS "possuiMovimentacao", s.localizacao_corporal AS "localizacaoCorporal",
   COALESCE((SELECT array_agg(r ORDER BY r) FROM (SELECT DISTINCT v.regiao_origem::text r FROM variantes v
     WHERE v.sinal_id = s.id AND NOT v.removido) x), '{}'::text[]) AS regioes,
+  (SELECT count(*)::int FROM avaliacoes a WHERE a.sinal_id = s.id AND a.voto = 'APROVO') AS aprovacoes,
+  (SELECT count(*)::int FROM avaliacoes a WHERE a.sinal_id = s.id AND a.voto = 'DESAPROVO') AS desaprovacoes,
   (SELECT url FROM midias WHERE sinal_id = s.id AND tipo = 'IMAGEM' ORDER BY id LIMIT 1) AS "imagemUrl",
   (SELECT url FROM midias WHERE sinal_id = s.id AND tipo = 'VIDEO' AND papel = 'SINAL' ORDER BY id LIMIT 1) AS "videoUrl"`;
 

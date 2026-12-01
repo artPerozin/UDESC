@@ -79,3 +79,34 @@
     align-items: start;
   }
 }
+
+/* ---------- Avaliação da comunidade ---------- */
+.avaliacao-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+.avaliacao-botoes .btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+.avaliacao-botoes .btn[aria-pressed='true'] {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--acento-texto);
+}
+.avaliacao-barra {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--superficie-2);
+  border: var(--largura-borda) solid var(--fio-forte);
+}
+.avaliacao-barra > span:first-child {
+  background: var(--ok);
+}
+.avaliacao-barra > span:last-child {
+  background: var(--aviso);
+}

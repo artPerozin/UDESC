@@ -101,3 +101,7 @@ export function validarArquivo(arquivo, tipo) {
   }
   return null
 }
+
+/** Avaliação da comunidade: voto 'APROVO' | 'DESAPROVO'. Devolve { aprovacoes, desaprovacoes, meuVoto }. */
+export const votarSinal = (id, voto) => api(`/sinais/${id}/avaliacao`, { method: 'PUT', body: { voto } })
+export const retirarVotoSinal = (id) => api(`/sinais/${id}/avaliacao`, { method: 'DELETE' })
