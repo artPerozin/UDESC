@@ -1,0 +1,17 @@
+.sinal-coluna { display: flex; flex-direction: column; gap: var(--esp-5); min-width: 0; }
+.sinal-grupo-midias { display: flex; flex-direction: column; gap: var(--esp-4); }
+.sinal-grade-imagens { display: grid; gap: var(--esp-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) {
+  .sinal-grade-imagens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sinal-midia-atual { margin-top: var(--esp-2); }
+.sinal-midia-atual .midia { margin: 0; }
+.sinal-midia-atual video, .sinal-midia-atual img, .sinal-midia-atual audio { max-width: 100%; }
+.sinal-midia-video { max-width: 16rem; }
+.sinal-midia-imagem { max-width: 8rem; }
+.sinal-midia-audio { max-width: 20rem; }
+.sinal-midia-atual .midia-imagem { max-width: 8rem; }
+.sinal-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2) var(--esp-3); }
+.sinal-acoes .btn-excluir { color: var(--erro); }
+.sinal-busca { display: flex; flex-wrap: wrap; gap: var(--esp-3); align-items: end; margin-bottom: var(--esp-4); }
+.sinal-busca .campo { flex: 1 1 14rem; margin: 0; }

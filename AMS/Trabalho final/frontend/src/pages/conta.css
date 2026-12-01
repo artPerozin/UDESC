@@ -1,0 +1,19 @@
+.pagina-conta {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.pagina-conta .escolhas {
+  grid-template-columns: 1fr;
+}
+.pagina-perfil .escolhas {
+  grid-template-columns: 1fr;
+}
+.excluir-conta {
+  margin-top: var(--esp-7);
+  padding-top: var(--esp-5);
+  border-top: var(--largura-borda) solid var(--fio);
+  max-width: 40rem;
+}
+.excluir-conta h2 {
+  font-size: var(--t-h3);
+}

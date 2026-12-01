@@ -1,0 +1,33 @@
+.item-gestao {
+  padding: var(--esp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+.item-gestao h2,
+.item-gestao h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.item-gestao p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.item-gestao .previa {
+  max-width: 12rem;
+  max-height: 8rem;
+  border: var(--largura-borda) solid var(--fio);
+  border-radius: var(--raio-p);
+}
+.linhas > .item-gestao {
+  padding: var(--esp-3) var(--esp-2);
+}
+.sinal-pendente-ativo {
+  background: var(--superficie);
+}
+.resultado-validacao {
+  font-weight: 600;
+}
+.area-lista {
+  min-height: 12rem;
+}

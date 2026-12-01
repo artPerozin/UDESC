@@ -1,0 +1,81 @@
+/* Busca e detalhe do sinal */
+
+.busca-filtros {
+  margin-bottom: var(--esp-5);
+}
+.busca-contagem {
+  margin: 0 0 var(--esp-3);
+  min-height: 1.4em;
+}
+
+.sinal-voltar {
+  margin: 0 0 var(--esp-4);
+  font-size: 0.9375rem;
+}
+.sinal-sentido {
+  font-size: var(--t-h3);
+  margin: 0;
+}
+.sinal-subtitulo {
+  font-size: var(--t-h3);
+}
+
+/* O player principal é o maior elemento da tela */
+.sinal-player-vazio {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--raio-g);
+  background: var(--superficie);
+}
+
+/* Variante e exemplo: mídia menor à esquerda, texto à direita */
+.sinal-linha {
+  display: grid;
+  gap: var(--esp-4) var(--esp-5);
+}
+@media (min-width: 48rem) {
+  .sinal-linha {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.sinal-linha-midia .midia-video {
+  max-width: 18rem;
+}
+.sinal-linha h3 {
+  margin: 0;
+}
+.sinal-frase {
+  font-size: var(--t-h3);
+  font-family: var(--fonte-titulo);
+  margin: 0;
+}
+.sinal-rodape {
+  margin-top: var(--esp-7);
+}
+
+/* Topo do detalhe: vídeo grande à esquerda; título, descrição e dados ao lado.
+   No celular: título, vídeo, dados. */
+.sinal-topo {
+  display: grid;
+  gap: var(--esp-5);
+  grid-template-areas: 'cabeca' 'video' 'info';
+}
+.sinal-cabeca {
+  grid-area: cabeca;
+  margin-bottom: 0;
+}
+.sinal-video {
+  grid-area: video;
+}
+.sinal-info {
+  grid-area: info;
+}
+@media (min-width: 60rem) {
+  .sinal-topo {
+    grid-template-columns: minmax(0, 5fr) minmax(18rem, 3fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'video cabeca' 'video info';
+    column-gap: var(--esp-6);
+    align-items: start;
+  }
+}
