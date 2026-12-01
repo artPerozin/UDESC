@@ -1,0 +1,182 @@
+{
+  "acontecer": {
+    "significado": "Ocorrer, realizar-se; passar a existir como fato ou evento.",
+    "descricao": "A mão esquerda fica aberta, com a palma para cima, à frente da cintura. A mão direita, com o indicador esticado apontando para cima e para a esquerda, sai do lado direito do peito, passa por cima da palma esquerda e termina no centro do peito, com o antebraço direito cruzado logo acima da mão esquerda.",
+    "localizacaoCorporal": "Espaço neutro à frente do tronco, entre o peito e a cintura",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "A passagem da mão direita sobre a palma esquerda aparece em um único quadro, borrado: não dá para saber se ela toca a palma nem o trajeto exato. Não dá para afirmar se só o indicador está esticado ou se o médio ou o polegar também estão. Lábios apertados durante o sinal, como em vários vídeos desta sinalizadora; não dá para saber se faz parte do sinal."
+  },
+  "aluno": {
+    "significado": "Pessoa que estuda em uma escola, curso ou com um professor; estudante.",
+    "descricao": "A mão direita cruza à frente do peito e segura, com as pontas dos dedos juntas (como num beliscão), o tecido da roupa na frente do ombro esquerdo. Ela fica parada ali por um tempo e depois volta.",
+    "localizacaoCorporal": "Frente do ombro esquerdo",
+    "possuiMovimentacao": false,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "A mão aparece de costas para a câmera, então não dá para ver a posição de cada dedo nem confirmar que ela pinça a roupa (pode só estar fechada, encostada no ombro). Entre os quadros a mão parece parada, mas um movimento pequeno e rápido (puxar ou esfregar) não pode ser descartado. Lábios apertados durante o sinal, como em vários vídeos desta sinalizadora."
+  },
+  "amarelo": {
+    "significado": "Cor como a do ouro, da gema do ovo ou da banana madura.",
+    "descricao": "A mão direita, fechada com só o indicador esticado para cima, é levada à frente do rosto, com o dedo em pé diante do nariz. Depois desce e fica parada à frente do peito, ainda com o indicador para cima.",
+    "localizacaoCorporal": "Frente do nariz, depois à frente do peito",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "Na frente do nariz a mão fica um pouco borrada e muda levemente de altura entre os quadros: não dá para saber se o dedo encosta no nariz nem se faz algum pequeno movimento ali. Não dá para saber se a parada final à frente do peito faz parte do sinal ou é só a pausa antes de voltar ao repouso."
+  },
+  "america": {
+    "significado": "Continente do hemisfério ocidental, formado pela América do Norte, Central e do Sul.",
+    "descricao": "As duas mãos ficam abertas, com os dedos bem afastados, uma acima da outra à frente do corpo: a direita na altura do queixo, com os dedos apontando para a esquerda e o polegar para baixo; a esquerda na altura do peito, com os dedos apontando para a direita e o polegar para cima, e as pontas dos dois polegares se tocam. As mãos se juntam assim na altura do rosto, descem até o queixo e o peito e ficam paradas.",
+    "localizacaoCorporal": "Frente do queixo e do peito",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "Na maior parte do tempo as mãos ficam paradas; não dá para saber se a descida inicial (do rosto até o queixo) e a subida no final fazem parte do sinal ou são só o caminho de ida e volta. Não dá para confirmar para que lado estão viradas as palmas."
+  },
+  "aproveitar": {
+    "significado": "Fazer bom uso de algo; desfrutar de uma oportunidade, situação ou momento.",
+    "descricao": "Só a mão direita. Primeiro ela fica ao lado direito da cabeça com um único dedo esticado para cima (parece ser o mindinho); depois desce até a altura da cintura e sobe de novo para perto do lado direito do queixo, agora fechada com o polegar esticado apontando para o queixo, e então desce.",
+    "localizacaoCorporal": "Lado direito da cabeça e lado direito do queixo",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "baixa",
+    "observacao": "Vários quadros de transição estão borrados. Não dá para ter certeza de qual dedo fica esticado na primeira parte (mindinho ou indicador), nem se o mindinho também fica esticado junto do polegar perto do queixo. Não dá para saber se a primeira parte (dedo para cima ao lado da cabeça) pertence ao sinal, nem se o polegar chega a tocar o queixo. Lábios apertados durante todo o vídeo."
+  },
+  "bala": {
+    "significado": "Pequeno doce, geralmente de açúcar ou caramelo, que se chupa ou mastiga.",
+    "descricao": "A mão direita, fechada com só o indicador esticado para cima, encosta a ponta do indicador na bochecha direita, ao lado do canto da boca, e fica ali.",
+    "localizacaoCorporal": "Bochecha direita, ao lado da boca",
+    "possuiMovimentacao": false,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "A inclinação do dedo varia um pouco entre os quadros: não dá para saber se há um pequeno giro do dedo na bochecha ou se a mão fica parada."
+  },
+  "banco": {
+    "significado": "Instituição financeira que guarda dinheiro, faz empréstimos e outras operações financeiras.",
+    "descricao": "A mão direita, aberta e reta com os dedos juntos e a palma para baixo, fica na horizontal na altura do queixo, com os dedos apontando para o pescoço. A ponta dos dedos encosta na lateral direita do pescoço, logo abaixo do queixo, e parece afastar-se um pouco e encostar de novo mais de uma vez.",
+    "localizacaoCorporal": "Lateral direita do pescoço, abaixo do queixo",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "O afastamento entre um toque e outro é pequeno nos quadros; não dá para contar os toques nem ter certeza de que é um toque repetido e não só um ajuste de posição."
+  },
+  "banheiro": {
+    "significado": "Cômodo com vaso sanitário, pia e geralmente chuveiro, usado para a higiene pessoal.",
+    "descricao": "O antebraço esquerdo fica deitado na horizontal à frente da cintura, com a mão esquerda reta e a palma para baixo. A mão direita, com o indicador e o médio esticados e juntos apontando para a esquerda, bate em cima do antebraço esquerdo, encostando e levantando mais de uma vez.",
+    "localizacaoCorporal": "Sobre o antebraço esquerdo, à frente da cintura",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "Não dá para contar quantas vezes a mão direita bate (nos quadros aparecem ao menos dois contatos). Não dá para ver bem o polegar da mão direita (parece dobrado sob os dedos). Lábios apertados durante o sinal, como em vários vídeos desta sinalizadora."
+  },
+  "barulho": {
+    "significado": "Som alto ou confuso, geralmente desagradável; ruído.",
+    "descricao": "A mão direita fica ao lado da orelha direita e alterna entre apontar o indicador esticado para a orelha (quase encostando) e afastar-se um pouco para o lado com o indicador dobrado em gancho. Essa alternância se repete.",
+    "localizacaoCorporal": "Lado da cabeça, junto à orelha direita",
+    "possuiMovimentacao": true,
+    "expressaoFacial": "Testa franzida, sobrancelhas juntas e olhos apertados durante o sinal.",
+    "confianca": "media",
+    "observacao": "A orelha fica coberta pelo cabelo, então não dá para saber se o dedo toca a orelha. A forma exata da mão quando se afasta (só o indicador em gancho ou também o polegar dobrado) não fica clara, e não dá para contar as repetições."
+  },
+  "cinco": {
+    "significado": "Número que vem depois do quatro e antes do seis (5).",
+    "descricao": "A mão direita fica levantada ao lado do ombro direito, na altura do queixo, com a palma para a frente, o indicador e o médio esticados para cima e afastados (como um V) e os outros dedos dobrados. Ela fica parada nessa posição.",
+    "localizacaoCorporal": "Ao lado do ombro direito, na altura do queixo",
+    "possuiMovimentacao": false,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "Nos primeiros quadros com a mão já no lugar, as pontas do indicador e do médio aparecem dobradas e depois se esticam; não dá para saber se isso faz parte do sinal ou é só a mão se formando. Não dá para ver se o polegar segura o anelar e o mindinho. Lábios apertados durante o sinal."
+  },
+  "conhecer": {
+    "significado": "Ter informação ou experiência sobre algo ou alguém; saber quem é, ter tido contato com.",
+    "descricao": "A mão direita, aberta, de lado (palma voltada para a esquerda) e com os dedos esticados para cima, fica embaixo do queixo, com as pontas dos dedos encostadas na parte de baixo do queixo. Os dedos parecem se mexer de leve, ora mais juntos, ora mais separados.",
+    "localizacaoCorporal": "Embaixo do queixo",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "O mexer dos dedos é pequeno e só aparece como diferença de afastamento entre os quadros; não dá para dizer se os dedos tremulam, batem no queixo ou se a mão fica parada. Não dá para ver a posição do polegar."
+  },
+  "espelho": {
+    "significado": "Superfície lisa, geralmente de vidro, que reflete as imagens.",
+    "descricao": "A mão direita, aberta com os dedos esticados, fica levantada ao lado direito da cabeça, com a palma voltada para o rosto, enquanto a sinalizadora vira a cabeça e olha para a palma. A mão parece girar um pouco no pulso, para um lado e para o outro.",
+    "localizacaoCorporal": "Ao lado direito da cabeça, à altura do rosto",
+    "possuiMovimentacao": true,
+    "expressaoFacial": "Cabeça virada para a direita, com o olhar dirigido à palma da mão.",
+    "confianca": "media",
+    "observacao": "O vídeo já começa com a mão no lugar, então não se vê como ela chega. O giro do pulso é deduzido de a mão aparecer ora de lado, ora mais aberta para a câmera; não dá para confirmar a amplitude nem contar repetições."
+  },
+  "esquina": {
+    "significado": "Ponto onde duas ruas se cruzam ou se encontram, formando um ângulo.",
+    "descricao": "O antebraço esquerdo fica deitado na horizontal à frente da cintura, com a mão reta e a palma para baixo. O antebraço direito fica por cima, também na horizontal, com a mão direita reta e os dedos juntos: ela alterna entre ficar esticada para a esquerda, na altura do cotovelo esquerdo, e dobrar o pulso para baixo, com os dedos apontando para o chão à frente do antebraço esquerdo, formando um ângulo reto. O movimento se repete.",
+    "localizacaoCorporal": "Espaço neutro à frente da cintura e do abdômen",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "Quando a mão direita está na horizontal ela aparece borrada; não dá para saber se ela desliza sobre o braço esquerdo ou só sobe e desce, nem contar as repetições."
+  },
+  "filho": {
+    "significado": "Pessoa do sexo masculino em relação ao pai e à mãe.",
+    "descricao": "A mão direita cruza à frente do peito e encosta, aberta, no lado esquerdo do peito, logo abaixo do ombro; ali ela se fecha, como quem agarra, e fica fechada um momento antes de voltar.",
+    "localizacaoCorporal": "Lado esquerdo do peito, abaixo do ombro",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "A mão aberta aparece em um só quadro, um pouco borrado; não dá para saber se os dedos estavam todos esticados nem se a mão fechada se afasta um pouco do peito depois de fechar."
+  },
+  "maca": {
+    "significado": "Fruta arredondada, de casca vermelha, verde ou amarela.",
+    "descricao": "A mão direita, com os dedos curvados como se segurasse uma bola, vai e volta entre a frente da boca (cobrindo-a) e a parte de baixo do queixo, junto ao pescoço. O movimento se repete.",
+    "localizacaoCorporal": "Boca e embaixo do queixo",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "O vídeo já começa com a mão na boca, então não se vê o início, e não dá para contar as repetições. Na frente da boca a mão fica borrada; não dá para saber se ela encosta nos lábios nem a forma exata dos dedos ali."
+  },
+  "medo": {
+    "significado": "Sentimento de inquietação ou receio diante de um perigo ou ameaça, real ou imaginária.",
+    "descricao": "A mão direita, aberta com os dedos afastados e levemente curvados, fica junto ao lado direito do peito, com as pontas dos dedos voltadas para o peito e o polegar para baixo. A posição dos dedos muda de um quadro para outro, como se tremessem ou batessem de leve no peito.",
+    "localizacaoCorporal": "Lado direito do peito",
+    "possuiMovimentacao": true,
+    "expressaoFacial": "Sobrancelhas levantadas e juntas no meio, lábios apertados e repuxados para os lados.",
+    "confianca": "media",
+    "observacao": "Não dá para saber se os dedos tremem, batem no peito ou só se ajeitam; também não dá para confirmar se as pontas dos dedos chegam a encostar no peito."
+  },
+  "ruim": {
+    "significado": "Que não é bom; de má qualidade, desagradável ou prejudicial.",
+    "descricao": "A mão direita fica na horizontal logo embaixo do queixo, com a palma para baixo e os dedos apontando para a esquerda. Os dedos se mexem, uns subindo e outros descendo, de forma alternada, enquanto a mão continua no lugar.",
+    "localizacaoCorporal": "Embaixo do queixo",
+    "possuiMovimentacao": true,
+    "expressaoFacial": null,
+    "confianca": "media",
+    "observacao": "Não dá para saber quais dedos se mexem nem se o dorso da mão encosta no queixo. Há um leve franzir de sobrancelhas e olhos apertados durante o sinal, mas sutil demais para afirmar como expressão do sinal."
+  },
+  "sapo": {
+    "significado": "Anfíbio sem cauda, de pele rugosa, que vive perto da água e se desloca aos saltos.",
+    "descricao": "Os dois antebraços ficam na horizontal à frente do corpo, um acima do outro, com as duas mãos retas e as palmas para baixo: o esquerdo embaixo, à frente da cintura, e o direito por cima. O braço direito sobe e desce, encostando a mão direita em cima do antebraço esquerdo mais de uma vez.",
+    "localizacaoCorporal": "Espaço neutro à frente do tronco, entre o peito e a cintura",
+    "possuiMovimentacao": true,
+    "expressaoFacial": "Boca fechada com os lábios apertados e as bochechas levemente infladas, como se segurasse ar.",
+    "confianca": "media",
+    "observacao": "A mão direita fica borrada quando está no alto; não dá para contar as repetições nem saber se ela também se desloca para os lados. O inflar das bochechas é leve."
+  },
+  "vacina": {
+    "significado": "Substância aplicada no corpo, geralmente por injeção, para proteger contra uma doença.",
+    "descricao": "A mão direita, com o indicador e o médio esticados juntos apontando para a esquerda e o polegar levantado, cruza à frente do corpo até o lado de fora do braço esquerdo, abaixo do ombro. Ao chegar, os dedos se dobram e a mão encosta no braço, ficando ali um momento.",
+    "localizacaoCorporal": "Parte de cima do braço esquerdo, abaixo do ombro",
+    "possuiMovimentacao": true,
+    "expressaoFacial": "Olhos e lábios apertados, com o rosto contraído numa careta enquanto a mão está no braço.",
+    "confianca": "media",
+    "observacao": "Não dá para saber se são dois dedos esticados ou só o indicador, nem o que o polegar faz quando a mão encosta no braço (se aperta ou não)."
+  },
+  "vontade": {
+    "significado": "Desejo ou intenção de fazer ou ter algo.",
+    "descricao": "A mão direita, fechada com só o indicador esticado para cima, encosta a ponta do indicador embaixo do queixo e desliza devagar para baixo pela frente do pescoço até a base do pescoço, no alto do peito.",
+    "localizacaoCorporal": "Frente do pescoço, do queixo até a base do pescoço",
+    "possuiMovimentacao": true,
+    "expressaoFacial": "Cabeça inclinada para trás, com o queixo erguido, enquanto o dedo desce.",
+    "confianca": "alta",
+    "observacao": "Não dá para saber se a cabeça inclinada faz parte do sinal ou só abre espaço para o dedo passar."
+  }
+}
